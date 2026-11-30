@@ -40,7 +40,7 @@ export function readThemePref(): ThemePref {
 }
 
 // 與 src/app/layout.tsx 的 viewport.themeColor 相同的兩個顏色（手機瀏覽器網址列）。
-export const THEME_COLORS: Record<Theme, string> = { dark: "#0D1424", light: "#F3F5F9" };
+export const THEME_COLORS: Record<Theme, string> = { dark: "#161823", light: "#F1EBDD" };
 
 /**
  * 手動選了深色／淺色：把兩個 <meta name="theme-color">（各自帶 prefers-color-scheme 條件）都改成該主題的顏色，

@@ -9,7 +9,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 // ImageResponse 不吃 Tailwind class；值與 src/app/globals.css 的深色 token 相同（規格 §2.1、§8）
-const OG_COLORS = { bg: "#0D1424", surface: "#1A2540", line: "#2A3654", ink: "#EEF1F7", muted: "#9AA6BF", thread: "#F0483E" };
+const OG_COLORS = { bg: "#161823", surface: "#222533", line: "#2E3140", ink: "#FBECDE", muted: "#A9A3A0", thread: "#E8CF86" };
 
 // 最多顯示前 3 個類別，避免超出 1200x630
 const MAX_OG_CATEGORIES = 3;

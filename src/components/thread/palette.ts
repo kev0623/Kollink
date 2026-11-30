@@ -3,7 +3,7 @@ import type { ThreadPalette } from "./thread-scene";
 type StyleLike = { getPropertyValue(name: string): string };
 
 // 讀不到變數時（理論上不會）用規格 §2.1 的深色值
-const FALLBACK = { bg: "#0D1424", thread: "#F0483E", glow: "#FF6B5E", far: "#2A3654" };
+const FALLBACK = { bg: "#161823", thread: "#E8CF86", glow: "#F3E0A8", far: "#2E3140" };
 
 function pick(style: StyleLike, name: string, fallback: string): string {
   const v = style.getPropertyValue(name).trim();

@@ -8,9 +8,9 @@ import { THEME_SCRIPT } from "@/lib/theme";
 // 根 layout 本身出錯時的最後一道畫面。這裡會取代整個 <html>，globals.css、字型與元件樣式都不保證存在，
 // 所以樣式全部內嵌，顏色直接寫 globals.css 的 token 值（深色是預設；淺色跟隨系統或使用者選擇）。
 const CSS = `
-:root{color-scheme:dark;--bg:#0D1424;--surface:#1A2540;--line:#62739A;--ink:#EEF1F7;--muted:#9AA6BF;--primary:#D9392F;--thread:#F0483E;--focus:#FF9A8F}
-:root[data-theme="light"]{color-scheme:light;--bg:#F3F5F9;--surface:#FFFFFF;--line:#7D88A0;--ink:#0D1424;--muted:#56617A;--primary:#D2342B;--thread:#D2342B;--focus:#B8281F}
-@media (prefers-color-scheme: light){:root:not([data-theme]){color-scheme:light;--bg:#F3F5F9;--surface:#FFFFFF;--line:#7D88A0;--ink:#0D1424;--muted:#56617A;--primary:#D2342B;--thread:#D2342B;--focus:#B8281F}}
+:root{color-scheme:dark;--bg:#161823;--surface:#222533;--line:#5E616D;--ink:#FBECDE;--muted:#A9A3A0;--primary:#E8CF86;--thread:#E8CF86;--focus:#F3E0A8}
+:root[data-theme="light"]{color-scheme:light;--bg:#F1EBDD;--surface:#FBF8F1;--line:#8E7F6E;--ink:#3B2A21;--muted:#6B5D52;--primary:#E6CB7E;--thread:#7F95B0;--focus:#4E6482}
+@media (prefers-color-scheme: light){:root:not([data-theme]){color-scheme:light;--bg:#F1EBDD;--surface:#FBF8F1;--line:#8E7F6E;--ink:#3B2A21;--muted:#6B5D52;--primary:#E6CB7E;--thread:#7F95B0;--focus:#4E6482}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.7}
 main{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 16px;text-align:center;max-width:28rem;margin:0 auto}
@@ -18,7 +18,7 @@ h1{font-family:"Songti TC","PMingLiU",serif;font-size:28px;line-height:1.2;margi
 p{margin:12px 0 0;font-size:14px;color:var(--muted)}
 .actions{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 24px;border-radius:9999px;font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer}
-.primary{border:0;background:var(--primary);color:#fff}
+.primary{border:0;background:var(--primary);color:#161823}
 .secondary{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .meta{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);width:100%}
 .meta a{color:var(--ink);font-weight:600;display:inline-flex;min-height:44px;align-items:center}
