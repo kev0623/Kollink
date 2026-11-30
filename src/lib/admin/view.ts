@@ -41,7 +41,7 @@ export type AdminCreator = {
   igUsername: string;
   followerCount: number;
   /** 經營的平台（審核時點開核對驗證碼）；由 loadCreators 另外讀，toAdminCreator 先給空陣列 */
-  platforms: { platform: PlatformId; username: string; followerCount: number }[];
+  platforms: { platform: PlatformId; username: string; followerCount: number; verifiedVia: "bio_code" | "youtube" | null }[];
   region: string | null;
   categories: string[];
   status: AdminCreatorStatus;

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ExternalLink, Lock, MapPin, Star } from "lucide-react";
+import { BadgeCheck, ExternalLink, Lock, MapPin, Star } from "lucide-react";
+import { VerifiedBadge } from "@/components/ui/VerifiedBadge";
 import { ThreadCanvas } from "@/components/thread/ThreadCanvas";
 import { btn, cardPad, h2 } from "@/components/ui/styles";
 import { InvitePanel } from "@/components/collabs/InvitePanel";
@@ -105,8 +106,9 @@ function HeaderCard({ c, stats, platforms, favorite }: { c: PublicCreator; stats
           {favorite !== undefined && <FavoriteButton creatorId={c.userId} name={c.displayName} initial={favorite} />}
         </div>
         <h1 className="mt-4 min-w-0 break-words font-serif text-[28px] font-bold leading-tight text-ink md:text-[40px]">{c.displayName}</h1>
-        <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted">
+        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
           <span>@{c.handle}</span>
+          {platforms.some((p) => p.verified) && <VerifiedBadge />}
           {c.region && <span className="inline-flex items-center gap-1"><MapPin size={14} strokeWidth={1.5} aria-hidden="true" />{c.region}</span>}
         </p>
         {platforms.length > 0 && <PlatformList platforms={platforms} />}
@@ -175,6 +177,7 @@ function PlatformList({ platforms }: { platforms: ProfilePlatform[] }) {
             <PlatformIcon platform={p.platform} size={16} />
             <span className="font-bold">{def.label.zh}</span>
             {p.followerCount !== null && <span className="tabular-nums text-muted">{formatNumber(p.followerCount)}</span>}
+            {p.verified && <BadgeCheck size={15} strokeWidth={1.75} aria-label="已驗證" className="text-success" />}
           </>
         );
         const cls = "inline-flex min-h-11 items-center gap-1.5 rounded-btn border border-line-strong px-3.5 text-sm text-ink";

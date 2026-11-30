@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { btn } from "@/components/ui/styles";
 import { CreatorSettingsForm } from "./CreatorSettingsForm";
+import { VerifySection } from "./VerifySection";
 import { PortfolioForm } from "./profile/PortfolioForm";
 import { ProfileAndRates } from "./profile/ProfileAndRates";
 
@@ -61,6 +62,7 @@ async function Editor() {
       </section>
       <section id="account" aria-labelledby="account-title" className="scroll-mt-6 space-y-4">
         <h2 id="account-title" className="font-serif text-2xl font-bold text-ink">帳號</h2>
+        <VerifySection creator={c} code={me.verificationCode} />
         <CreatorSettingsForm
           displayName={me.profile.displayName} handle={c.handle}
           platforms={c.platforms.map((p) => ({ platform: p.platform, username: p.username, followers: String(p.followerCount) }))}

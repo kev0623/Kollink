@@ -8,6 +8,7 @@ import { T, TList } from "@/components/i18n/T";
 import { optionLabel } from "@/lib/lang";
 import { platformDef } from "@/lib/platforms";
 import { PlatformIcon } from "@/components/ui/PlatformIcon";
+import { VerifiedBadge } from "@/components/ui/VerifiedBadge";
 
 /**
  * 公開列表的創作者卡片：整張卡是一個連結，沒有外框、底色和陰影，滑過只有照片放大。
@@ -44,7 +45,10 @@ export function CreatorCard({ c, priority }: { c: DirectoryCreator; priority?: b
       </div>
       <div className="px-1 pt-3">
         <p className="flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate font-bold text-ink group-hover:underline group-hover:underline-offset-4">{c.displayName}</span>
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="min-w-0 truncate font-bold text-ink group-hover:underline group-hover:underline-offset-4">{c.displayName}</span>
+            {c.verified && <VerifiedBadge compact />}
+          </span>
           {c.rating !== null && (
             <span className="inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold tabular-nums text-ink">
               <Star size={13} strokeWidth={1.5} aria-hidden="true" className="fill-current text-primary" />

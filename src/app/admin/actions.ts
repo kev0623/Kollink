@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/briefs/query";
+import { isPlatformId } from "@/lib/platforms";
 import { adminErrorMessage, paymentResultNotice } from "@/lib/admin/errors";
 import { cleanAdminNote, PROVIDER_TRADE_NO_RE, validateAdminNote } from "@/lib/admin/notes";
 import { readEcpayConfig } from "@/lib/payments/config";
@@ -55,6 +56,17 @@ export async function setCreatorStatusAction(userId: unknown, action: unknown, r
   revalidateAdmin();
   // 公開頁與廣場不快取（followups「公開頁不快取」），創作者自己的頁面在下次請求就會看到新狀態
   revalidatePath("/creator", "layout");
+  return { ok: true };
+}
+
+/** 標記（或取消）某個平台已驗證：管理員在該平台的自我介紹看到驗證碼時用。 */
+export async function setPlatformVerifiedAction(userId: unknown, platform: unknown, verified: unknown): Promise<AdminActionResult> {
+  await requireAdmin();
+  if (!isUuid(userId) || !isPlatformId(platform) || typeof verified !== "boolean") return { ok: false, error: BAD_INPUT };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_platform_verified", { p_creator_id: userId, p_platform: platform, p_verified: verified });
+  if (error) return { ok: false, error: adminErrorMessage(error) };
+  revalidateAdmin();
   return { ok: true };
 }
 

@@ -20,7 +20,7 @@ export type CurrentUser = {
     handle: string;
     igUsername: string | null;
     /** 經營的平台（依 instagram、youtube、threads、tiktok 排序） */
-    platforms: { platform: PlatformId; username: string; followerCount: number }[];
+    platforms: { platform: PlatformId; username: string; followerCount: number; verified: boolean }[];
     followerCount: number;
     region: string | null;
     categories: string[];
@@ -79,7 +79,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
         handle: c.handle,
         igUsername: c.ig_username,
         platforms: (pl ?? []).flatMap((p) => isPlatformId(p.platform) && p.username !== null
-          ? [{ platform: p.platform, username: p.username, followerCount: p.follower_count ?? 0 }] : []),
+          ? [{ platform: p.platform, username: p.username, followerCount: p.follower_count ?? 0, verified: p.verified }] : []),
         followerCount: c.follower_count,
         region: c.region,
         categories: c.categories,

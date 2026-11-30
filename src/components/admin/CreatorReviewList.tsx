@@ -6,6 +6,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { rows, textLink } from "@/components/ui/styles";
 import { platformDef } from "@/lib/platforms";
+import { PlatformVerifyButton } from "./PlatformVerifyButton";
 
 /** 審核列表：一列一位創作者（手機也是直式卡片，不用表格）。 */
 export function CreatorReviewList({ items }: { items: AdminCreator[] }) {
@@ -29,16 +30,22 @@ export function CreatorReviewList({ items }: { items: AdminCreator[] }) {
                 </p>
               )}
               {c.platforms.map((p) => (
-                <p key={p.platform}>
-                  <a href={platformDef(p.platform).url(p.username)} target="_blank" rel="noopener noreferrer" className={textLink}>{p.username}</a>
-                  <span className="text-muted">（{platformDef(p.platform).label.zh}，自填粉絲 {formatNumber(p.followerCount)}）</span>
-                </p>
+                <div key={p.platform} className="flex flex-wrap items-center gap-x-2">
+                  <p>
+                    <a href={platformDef(p.platform).url(p.username)} target="_blank" rel="noopener noreferrer" className={textLink}>{p.username}</a>
+                    <span className="text-muted">（{platformDef(p.platform).label.zh}，{p.verifiedVia === "youtube" ? "授權取得的訂閱" : "自填粉絲"} {formatNumber(p.followerCount)}）</span>
+                  </p>
+                  {p.verifiedVia && (
+                    <span className="text-xs font-bold text-success">{p.verifiedVia === "youtube" ? "已驗證（YouTube 授權）" : "已驗證（驗證碼）"}</span>
+                  )}
+                  {p.verifiedVia !== "youtube" && <PlatformVerifyButton userId={c.userId} platform={p.platform} verified={p.verifiedVia !== null} />}
+                </div>
               ))}
               {c.platforms.length === 0 && !c.igUsername && "—"}
             </dd>
             {c.verificationCode && (
               <>
-                <dt className="text-muted">驗證碼</dt>
+                <dt className="text-muted">驗證碼（選填）</dt>
                 <dd className="flex flex-wrap items-center gap-1"><b className="rounded-btn border border-line-strong bg-subtle px-2 py-0.5 font-mono tracking-widest text-ink">{c.verificationCode}</b><CopyButton text={c.verificationCode} /></dd>
               </>
             )}

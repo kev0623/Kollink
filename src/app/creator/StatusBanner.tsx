@@ -20,7 +20,7 @@ export function StatusBanner({ me }: { me: CurrentUser }) {
       <Notice tone="info" title="審核中" className="mb-6">
         {me.verificationCode && (
           <>
-            <p>請把驗證碼暫時加到任一個平台的自我介紹，審核通過後就可以刪掉。</p>
+            <p>選填：把驗證碼暫時加到任一個平台的自我介紹，審核時我們看到就會幫你標上「已驗證」，品牌比較放心。審核通過後就可以刪掉。</p>
             <Code code={me.verificationCode} />
           </>
         )}
@@ -31,7 +31,7 @@ export function StatusBanner({ me }: { me: CurrentUser }) {
     return (
       <Notice tone="danger" title="審核沒有通過，請修正後重新送審" className="mb-6">
         {me.creator?.reviewNote && <p className="whitespace-pre-wrap break-words">原因：{me.creator.reviewNote}</p>}
-        {me.verificationCode && (<><p className="mt-1">驗證碼要在任一個平台的自我介紹裡。</p><Code code={me.verificationCode} /></>)}
+        {me.verificationCode && (<><p className="mt-1">選填：把驗證碼放到任一個平台的自我介紹，可以取得「已驗證」標章。</p><Code code={me.verificationCode} /></>)}
         <div className="mt-3"><ResubmitButton /></div>
       </Notice>
     );

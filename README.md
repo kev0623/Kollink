@@ -277,7 +277,7 @@ returning user_id;
 
 ### 審核創作者
 
-`/admin/creators`：打開創作者列出的平台帳號（任一個），確認自我介紹裡有驗證碼、粉絲數合理，再按「核准」。不通過按「退回」並寫原因（創作者看得到，修正後可以重新送審）。停權（原因必填，創作者看得到）會讓公開頁下架、所有對話暫停；「解除停權」恢復。
+`/admin/creators`：打開創作者列出的平台帳號，看內容和粉絲數是否合理（驗證碼是選填的，有看到就在那個平台旁按「看到驗證碼，標記已驗證」，公開頁會顯示已驗證標章；用 YouTube 授權驗證的會自動標上）、粉絲數合理，再按「核准」。不通過按「退回」並寫原因（創作者看得到，修正後可以重新送審）。停權（原因必填，創作者看得到）會讓公開頁下架、所有對話暫停；「解除停權」恢復。
 
 **備用 SQL**（後台無法使用時；`填入網址代稱` 從 Studio 的 `creator_profiles` 複製）。動作是 `approve`（核准）、`reject`（退回）、`suspend`（停權）、`unsuspend`（解除停權）；退回與停權要填原因，核准與解除填 `null`：
 ```sql
@@ -752,3 +752,14 @@ curl -i -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/a
    ```
 
    最後用瀏覽器（未登入）開 `/c/<已審核創作者的 handle>`，確認頁面正常顯示。
+
+## YouTube 頻道驗證
+
+創作者在「我的 → 帳號」按「用 YouTube 驗證」，用 Google 帳號授權唯讀權限（`youtube.readonly`），伺服器讀取「我的頻道」的 @handle 與訂閱數，寫入 `verify_youtube_channel`（只有 service_role 能呼叫）並標記已驗證，接著撤銷 access token，不保存任何 token。程式在 `src/lib/youtube/verify.ts` 與 `src/app/creator/verify/youtube/`。
+
+設定（Google Cloud Console，使用跟 Google 登入同一個專案）：
+1. 「API 和服務 → 程式庫」啟用 **YouTube Data API v3**。
+2. 「OAuth 同意畫面 → 資料存取」加入範圍 `https://www.googleapis.com/auth/youtube.readonly`。這是敏感範圍：發布前未通過 Google 驗證時，使用者會看到「Google 尚未驗證這個應用程式」的警告，而且最多 100 位使用者。
+3. 「憑證 → 建立 OAuth 用戶端 ID → 網頁應用程式」，已授權的重新導向 URI 填 `https://kollink.vercel.app/creator/verify/youtube/callback`（本機另加 `http://localhost:3000/creator/verify/youtube/callback`）。
+4. 把用戶端 ID 與密鑰設到 Vercel 的 Production 環境變數 `YOUTUBE_OAUTH_CLIENT_ID`、`YOUTUBE_OAUTH_CLIENT_SECRET`，以及本機 `.env.local`，然後重新部署。
+
