@@ -1,3 +1,4 @@
+import type { PlatformId } from "@/lib/platforms";
 // 管理後台：資料庫 Row → 顯示用物件、狀態文字、可以做哪些動作。
 // 產生的型別把 RETURNS TABLE 的欄位都標成非 null，實際上可能是 null，所以 Row 型別自己定義。
 import { toCollabStatus, type CollabStatus } from "@/lib/collabs/view";
@@ -39,6 +40,8 @@ export type AdminCreator = {
   displayName: string;
   igUsername: string;
   followerCount: number;
+  /** 經營的平台（審核時點開核對驗證碼）；由 loadCreators 另外讀，toAdminCreator 先給空陣列 */
+  platforms: { platform: PlatformId; username: string; followerCount: number }[];
   region: string | null;
   categories: string[];
   status: AdminCreatorStatus;
@@ -54,6 +57,7 @@ export function toAdminCreator(r: AdminCreatorRow): AdminCreator {
     displayName: r.display_name ?? "",
     igUsername: r.ig_username ?? "",
     followerCount: r.follower_count ?? 0,
+    platforms: [],
     region: r.region ?? null,
     categories: r.categories ?? [],
     status: toCreatorStatus(r.status),

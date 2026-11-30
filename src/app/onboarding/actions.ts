@@ -7,7 +7,7 @@ import { HANDLE_RE, cleanText, validateBrandInput, validateCreatorInput } from "
 import { afterOnboardingPath, onboardingPath } from "@/lib/auth/post-login";
 import { parseBrandForm, parseCreatorForm, parseRatesForm } from "@/lib/validation/form-data";
 import { validateRates } from "@/lib/validation/creator-profile";
-import { COLLAB_TYPES } from "@/lib/options";
+import { platformsPayload, rateTypesFor } from "@/lib/platforms";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
 /** 表單帶著的「填完要回去的頁面」。不信任內容：由 afterOnboardingPath／onboardingPath 檢查。 */
@@ -53,18 +53,18 @@ export async function checkHandleAction(raw: string): Promise<{ ok: true; handle
 
 export async function createCreatorAccountAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const input = parseCreatorForm(fd);
-  const rates = parseRatesForm(fd, [...COLLAB_TYPES]);
-  const values: Record<string, string | string[]> = { ...input };
+  // 只收勾選的平台能接的報價項目
+  const rates = parseRatesForm(fd, rateTypesFor(input.platforms.map((p) => p.platform)));
+  const values = { displayName: input.displayName, handle: input.handle, region: input.region, categories: input.categories };
   const fieldErrors: Record<string, string> = { ...validateCreatorInput(input), ...validateRates(rates) };
   if (rates.length === 0) fieldErrors.rates = "至少填一種合作形式的報價";
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("create_creator_with_rates", {
+  const { error } = await supabase.rpc("create_creator_with_platforms", {
     p_display_name: input.displayName,
     p_handle: input.handle,
-    p_ig_username: input.igUsername,
-    p_follower_count: Number(input.followerCount),
+    p_platforms: platformsPayload(input.platforms),
     p_region: input.region,
     p_categories: input.categories,
     p_rates: rates.map((r) => ({ collab_type: r.collabType, price_twd: Number(r.price) })),

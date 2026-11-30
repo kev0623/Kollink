@@ -62,8 +62,9 @@ async function Editor() {
       <section id="account" aria-labelledby="account-title" className="scroll-mt-6 space-y-4">
         <h2 id="account-title" className="font-serif text-2xl font-bold text-ink">帳號</h2>
         <CreatorSettingsForm
-          displayName={me.profile.displayName} handle={c.handle} igUsername={c.igUsername}
-          followerCount={c.followerCount} region={c.region} categories={c.categories}
+          displayName={me.profile.displayName} handle={c.handle}
+          platforms={c.platforms.map((p) => ({ platform: p.platform, username: p.username, followers: String(p.followerCount) }))}
+          region={c.region} categories={c.categories}
           handleEditable={!c.handleLocked}
         />
       </section>

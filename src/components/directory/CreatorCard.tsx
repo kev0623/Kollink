@@ -6,11 +6,13 @@ import { formatRating } from "@/lib/reviews/view";
 import type { DirectoryCreator } from "@/lib/creators/directory";
 import { T, TList } from "@/components/i18n/T";
 import { optionLabel } from "@/lib/lang";
+import { platformDef } from "@/lib/platforms";
+import { PlatformIcon } from "@/components/ui/PlatformIcon";
 
 /**
  * 公開列表的創作者卡片：整張卡是一個連結，沒有外框、底色和陰影，滑過只有照片放大。
  * 上方是 4:5 的圓角作品（沒有作品用頭像，都沒有用名字第一個字），
- * 左上角是粉絲數（登入後才有）；下方是名字、類別、地區、評分與起價。
+ * 左上角是粉絲數（登入後才有，各平台加總），右上角是經營的平台；下方是名字、類別、地區、評分與起價。
  */
 export function CreatorCard({ c, priority }: { c: DirectoryCreator; priority?: boolean }) {
   const image = creatorMediaUrl(c.coverPath) ?? creatorMediaUrl(c.avatarPath);
@@ -31,6 +33,12 @@ export function CreatorCard({ c, priority }: { c: DirectoryCreator; priority?: b
         {c.followerCount !== null && (
           <span className="absolute left-2 top-2 rounded-btn bg-bg/85 px-2.5 py-1 text-xs font-bold tabular-nums text-ink">
             {formatNumber(c.followerCount)}<T zh=" 粉絲" en=" followers" />
+          </span>
+        )}
+        {c.platforms.length > 0 && (
+          <span className="absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-btn bg-bg/85 px-2.5 py-1.5 text-ink">
+            {c.platforms.map((p) => <PlatformIcon key={p} platform={p} size={14} />)}
+            <span className="sr-only"><T zh="經營平台：" en="Platforms: " />{c.platforms.map((p) => platformDef(p).label.zh).join("、")}</span>
           </span>
         )}
       </div>

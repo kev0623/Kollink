@@ -18,6 +18,7 @@ export async function loadPublicCreators(q: DirectoryQuery): Promise<{ items: Di
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_public_creators", {
     p_keyword: q.q || undefined,
+    p_platform: q.platform ?? undefined,
     p_category: q.category ?? undefined,
     p_region: q.region ?? undefined,
     p_sort: q.sort,

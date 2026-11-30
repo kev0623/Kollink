@@ -48,15 +48,15 @@ export async function POST(request: NextRequest) {
       });
       if (error) return fail(`create_brand_account: ${error.message}`);
     } else {
-      const { error } = await supabase.rpc("create_creator_account", {
+      const { error } = await supabase.rpc("create_creator_with_platforms", {
         p_display_name: "測試創作者",
         p_handle: "devcreator",
-        p_ig_username: "devcreator",
-        p_follower_count: 1000,
+        p_platforms: [{ platform: "instagram", username: "devcreator", follower_count: 1000 }],
         p_region: REGIONS[0],
         p_categories: [CATEGORIES[0]],
+        p_rates: [{ collab_type: "Reels", price_twd: 3000 }],
       });
-      if (error) return fail(`create_creator_account: ${error.message}`);
+      if (error) return fail(`create_creator_with_platforms: ${error.message}`);
     }
   }
 

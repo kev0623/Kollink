@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { isPlatformId } from "@/lib/platforms";
 import { ADMIN_PAGE_SIZE, offsetOf, type CollabFilter, type CreatorFilter, type MessageFilter } from "./query";
 import {
   toAdminCollab, toAdminCreator, toAdminPayment, toAdminPayout, toAnomaly, toFlaggedMessage, toOverview,
@@ -28,7 +29,16 @@ export async function loadCreators(status: CreatorFilter, q: string, page: numbe
   });
   if (error) throw error;
   const rows = (data ?? []) as unknown as AdminCreatorRow[];
-  return { items: rows.map(toAdminCreator), total: totalOf(rows) };
+  const items = rows.map(toAdminCreator);
+  if (items.length > 0) {
+    const { data: pl, error: e2 } = await supabase.rpc("admin_list_creator_platforms", { p_creator_ids: items.map((c) => c.userId) });
+    if (e2) throw e2;
+    for (const p of pl ?? []) {
+      if (!isPlatformId(p.platform)) continue;
+      items.find((c) => c.userId === p.creator_id)?.platforms.push({ platform: p.platform, username: p.username, followerCount: p.follower_count });
+    }
+  }
+  return { items, total: totalOf(rows) };
 }
 
 export async function loadFlaggedMessages(view: MessageFilter, page: number): Promise<Page<FlaggedMessage>> {

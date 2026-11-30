@@ -1,3 +1,5 @@
+import { isPlatformId } from "@/lib/platforms";
+
 /** 送出失敗時回傳使用者填的值，讓表單在 React 重設後仍能還原。 */
 export type FormValues = Record<string, string | string[]>;
 
@@ -35,7 +37,7 @@ const FIELD_BY_DB: Record<string, string> = {
 };
 
 /** 把建立 / 更新帳號時的資料庫錯誤轉成表單錯誤。 */
-export function mapAccountError(error: { code?: string; message?: string }):
+export function mapAccountError(error: { code?: string; message?: string; details?: string | null }):
   | { kind: "exists" }
   | { kind: "state"; state: FormState } {
   const message = error.message ?? "";
@@ -62,6 +64,15 @@ export function mapAccountError(error: { code?: string; message?: string }):
   }
   if (error.code === "22023") {
     const key = message.replace(/^invalid /, "");
+    // 多平台（20261206000100_creator_platforms.sql）：detail 是平台 id
+    const platform = isPlatformId(error.details) ? error.details : null;
+    if (key === "platforms") return { kind: "state", state: { fieldErrors: { platforms: "至少選一個平台，而且不能重複" } } };
+    if (key === "platform username" && platform) {
+      return { kind: "state", state: { fieldErrors: { [`platform:${platform}`]: "帳號格式不正確" } } };
+    }
+    if (key === "follower_count" && platform) {
+      return { kind: "state", state: { fieldErrors: { [`followers:${platform}`]: "粉絲數必須是 0 到 1 億的整數" } } };
+    }
     if (key === "follower_count") return { kind: "state", state: { fieldErrors: { followerCount: "粉絲數必須是 0 到 1 億的整數" } } };
     const field = Object.hasOwn(FIELD_BY_DB, key) ? FIELD_BY_DB[key] : undefined;
     if (field) return { kind: "state", state: { fieldErrors: { [field]: "格式不正確" } } };

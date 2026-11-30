@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { HANDLE_RE } from "@/lib/validation/onboarding";
+import { isPlatformId, type PlatformId } from "@/lib/platforms";
 import {
   sortRatesByTypes, toPublicCreator, type PortfolioItem, type PublicCreator, type PublicCreatorRow, type Rate,
 } from "./view";
@@ -59,6 +60,17 @@ export async function loadRates(creatorId: string, collabTypes: string[]): Promi
     rows.filter((r) => r.collab_type && r.price_twd !== null).map((r) => ({ collabType: r.collab_type!, priceTwd: r.price_twd! })),
     collabTypes,
   );
+}
+
+export type ProfilePlatform = { platform: PlatformId; username: string | null; followerCount: number | null };
+
+/** 經營的平台：平台名稱公開；帳號與粉絲數登入後才有（訪客是 null，由資料庫決定）。 */
+export async function loadPlatforms(creatorId: string): Promise<ProfilePlatform[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("list_creator_platforms", { p_creator_id: creatorId });
+  if (error) throw error;
+  return (data ?? []).flatMap((r) => isPlatformId(r.platform)
+    ? [{ platform: r.platform, username: r.username, followerCount: r.follower_count }] : []);
 }
 
 /** 目前的品牌有沒有收藏這位創作者。RLS 只讓品牌看到自己的收藏；不是品牌時永遠是 false。會讀 cookies。 */

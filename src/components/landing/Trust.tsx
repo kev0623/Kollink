@@ -26,7 +26,7 @@ export function Trust() {
     {
       Icon: BadgeCheck, tone: "surface",
       title: { zh: "真人審核", en: "Reviewed by a person" },
-      body: { zh: "創作者要在 IG 自我介紹放上驗證碼，平台人工確認是本人帳號。", en: "Creators put a verification code in their Instagram bio, and our team checks that the account is really theirs." },
+      body: { zh: "創作者要在自己社群帳號的自我介紹放上驗證碼，平台人工確認是本人帳號。", en: "Creators put a verification code in the bio of their social account, and our team checks that the account is really theirs." },
     },
     {
       Icon: MessagesSquare, tone: "surface",
