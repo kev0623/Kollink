@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(37);
 
 -- 計畫 9 資料庫審查修正（20261128000300_admin_review_fixes.sql）
 -- a31 品牌、a32 創作者（有收款帳戶）、a34 管理員兼創作者、a35 管理員、a36 管理員兼品牌
@@ -74,17 +74,23 @@ select lives_ok(
   $$select public.set_my_payout_account('812', null, '123456785678', E' 王小明\n')$$,
   '前後的換行會被 clean_text 去掉，正常戶名可儲存');
 
--- ===== 2. 自己不能處理自己 =====
+-- ===== 2. 管理員有最高權限：可以處理自己 =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000a34","role":"authenticated","aal":"aal2"}', true);
-select throws_ok(
+select lives_ok(
   $$select public.set_creator_status('00000000-0000-0000-0000-000000000a34', 'suspend', '自己停權自己')$$,
-  '42501', 'admin is subject', '管理員不能改自己的創作者狀態');
+  '管理員可以改自己的創作者狀態');
 select is(
   (select status from public.creator_profiles where user_id = '00000000-0000-0000-0000-000000000a34'),
-  'approved', '狀態沒有被改');
-select throws_ok(
+  'suspended', '狀態已改成停權');
+select lives_ok(
+  $$select public.set_creator_status('00000000-0000-0000-0000-000000000a34', 'unsuspend')$$,
+  '管理員可以復原自己的創作者狀態');
+select is(
+  (select status from public.creator_profiles where user_id = '00000000-0000-0000-0000-000000000a34'),
+  'approved', '狀態已復原');
+select lives_ok(
   $$select public.mark_message_reviewed('00000000-0000-0000-0000-0000000af0b1')$$,
-  '42501', 'admin is subject', '管理員不能標記自己發的訊息已檢視');
+  '管理員可以標記自己發的訊息已檢視');
 select lives_ok(
   $$select public.set_creator_status('00000000-0000-0000-0000-000000000a32', 'suspend', '其他管理員處理別人沒問題')$$,
   '管理員可以處理別人');
@@ -164,17 +170,14 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 select is(
   (select count(*)::int from public.collaboration_payouts), 0, '品牌（參與者）看不到撥款紀錄');
 
--- ===== 6. 管理員是參與者 =====
+-- ===== 6. 管理員是參與者：照樣可以處理 =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000a36","role":"authenticated","aal":"aal2"}', true);
-select throws_ok(
-  $$select public.admin_mark_payout('00000000-0000-0000-0000-0000000af0c3', '已轉帳', '9999')$$,
-  '42501', 'admin is participant', '管理員是品牌：不能撥款');
-select throws_ok(
-  $$select public.admin_cancel_collaboration('00000000-0000-0000-0000-0000000af0c3', '想取消')$$,
-  '42501', 'admin is participant', '管理員是品牌：不能平台取消');
-select throws_ok(
+select lives_ok(
   $$select * from public.admin_get_payout_account('00000000-0000-0000-0000-0000000af0c3')$$,
-  '42501', 'admin is participant', '管理員是品牌：不能看完整帳號');
+  '管理員是品牌：可以看完整帳號');
+select lives_ok(
+  $$select public.admin_cancel_collaboration('00000000-0000-0000-0000-0000000af0c3', '想取消')$$,
+  '管理員是品牌：可以平台取消');
 
 -- ===== 7. service_role（system）不受自己處理自己的限制，異常 source 維持 notify =====
 reset role;
@@ -182,7 +185,7 @@ set local role service_role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 select lives_ok(
   $$select public.set_creator_status('00000000-0000-0000-0000-000000000a34', 'suspend', '系統備用')$$,
-  'system 不受 admin is subject 限制');
+  'system 也可以改創作者狀態');
 select is(
   public.record_payment_success('KL000000000000NOPE00', 100, '2411280000000099', '{}'::jsonb),
   'anomaly', '通知找不到付款單');

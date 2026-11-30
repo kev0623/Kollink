@@ -186,13 +186,13 @@ select results_eq(
   $$select my_rating, my_hidden from public.get_collaboration_reviews('00000000-0000-0000-0000-0000000e2c01')$$,
   $$values (4, true)$$, '作者看得到自己被隱藏的評價');
 
--- 管理員是參與者：不能處理自己合作案的評價
+-- 管理員是參與者：照樣可以處理自己合作案的評價
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000e2011","role":"authenticated"}', true);
 select lives_ok($$select public.submit_collaboration_review('00000000-0000-0000-0000-0000000e2c06', 1, '態度很差')$$, '創作者評價管理員的品牌');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000e2003","role":"authenticated","aal":"aal2"}', true);
-select throws_ok(
-  $$select public.admin_set_review_hidden((select id from public.admin_list_collab_reviews('00000000-0000-0000-0000-0000000e2c06')), true, '不實')$$,
-  '42501', 'admin is participant', '管理員不能隱藏別人對自己的評價');
+select is(
+  (select public.admin_set_review_hidden((select id from public.admin_list_collab_reviews('00000000-0000-0000-0000-0000000e2c06')), true, '不實')),
+  true, '管理員可以隱藏別人對自己的評價');
 
 select * from finish();
 rollback;

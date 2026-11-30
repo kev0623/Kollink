@@ -40,19 +40,19 @@ values
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000a33","role":"authenticated","aal":"aal2"}', true);
-select throws_ok(
+select lives_ok(
   $$select public.resolve_payment_refund('00000000-0000-0000-0000-0000000a3b01', '已退款')$$,
-  '42501', 'admin is participant', '管理員是品牌：不能處理自己合作案的退款');
-select is((select refund_required from public.payments where id = '00000000-0000-0000-0000-0000000a3b01'), true,
-  '參與者管理員被拒絕後款項狀態沒變');
+  '管理員是品牌：可以處理自己合作案的退款');
+select is((select refund_required from public.payments where id = '00000000-0000-0000-0000-0000000a3b01'), false,
+  '管理員處理自己合作案的退款後，款項標記為已退款');
 select lives_ok(
   $$select public.resolve_payment_refund('00000000-0000-0000-0000-0000000a3a01', '已退款')$$,
   '同一位管理員處理別人的合作案：可以');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000a34","role":"authenticated","aal":"aal2"}', true);
-select lives_ok(
+select throws_ok(
   $$select public.resolve_payment_refund('00000000-0000-0000-0000-0000000a3b01', '另一位管理員已退款')$$,
-  '非參與者管理員可以處理該合作案的退款');
+  '55000', 'refund not required', '已處理過的退款不能再處理一次');
 
 reset role;
 select is((select actor_kind from public.audit_logs

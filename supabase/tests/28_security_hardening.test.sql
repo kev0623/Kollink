@@ -2,7 +2,7 @@
 -- 每一項都有「攻擊被擋」與「合法路徑仍可用」。id 前綴 …0000000e5xxx，handle 前綴 sechard_。
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(147);
+select plan(148);
 
 -- ── 測試資料（postgres 身分）──
 -- e5001 品牌 B1、e5002 品牌 B2、e5003 管理員兼品牌 AB
@@ -91,10 +91,12 @@ insert into public.payment_anomalies (source, kind, merchant_trade_no, provider_
   ('notify', 'amount_mismatch', 'KLSECHARD00000000003', 'A1', null, '00000000-0000-0000-0000-0000000e5d03'),
   ('notify', 'price_mismatch', 'KLSECHARD00000000003', 'A2',
    (select id from public.payments where merchant_trade_no = 'KLSECHARD00000000003'), null),
-  ('notify', 'unknown_trade_no', 'KLSECHARDNOPE', 'A3', null, null);
+  ('notify', 'unknown_trade_no', 'KLSECHARDNOPE', 'A3', null, null),
+  ('notify', 'unknown_trade_no', 'KLSECHARDNOPE', 'A4', null, null);
 select set_config('sh.an1', (select id::text from public.payment_anomalies where merchant_trade_no like 'KLSECHARD%' and provider_trade_no = 'A1'), true);
 select set_config('sh.an2', (select id::text from public.payment_anomalies where merchant_trade_no like 'KLSECHARD%' and provider_trade_no = 'A2'), true);
 select set_config('sh.an3', (select id::text from public.payment_anomalies where merchant_trade_no like 'KLSECHARD%' and provider_trade_no = 'A3'), true);
+select set_config('sh.an4', (select id::text from public.payment_anomalies where merchant_trade_no like 'KLSECHARD%' and provider_trade_no = 'A4'), true);
 
 -- ===== 10. (L6) 預設權限與 anon 授權 =====
 select ok(not has_table_privilege('anon', 'public.profiles', 'SELECT'), 'anon 不能讀 profiles');
@@ -432,38 +434,37 @@ select is((select count(*)::int from storage.objects where bucket_id = 'delivera
 
 -- ===== 6. (L2) 管理員兼參與者 =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000e5003","role":"authenticated","aal":"aal2"}', true);
-select throws_ok(
-  $$select public.set_creator_status('00000000-0000-0000-0000-0000000e5014', 'suspend', '想停權合作對象')$$,
-  '42501', 'admin is participant', '管理員不能停權有進行中合作的對象');
-select throws_ok(
-  $$select public.mark_message_reviewed('00000000-0000-0000-0000-0000000e5b01')$$,
-  '42501', 'admin is participant', '管理員不能審自己對話裡的訊息');
-select throws_ok(
+select is(public.set_creator_status('00000000-0000-0000-0000-0000000e5014', 'suspend', '想停權合作對象'), 'suspended',
+  '管理員可以停權有進行中合作的對象');
+select is(public.mark_message_reviewed('00000000-0000-0000-0000-0000000e5b01'), true,
+  '管理員可以審自己對話裡的訊息');
+select lives_ok(
   format($$select public.resolve_payment_anomaly(%s, '自己處理')$$, current_setting('sh.an1')),
-  '42501', 'admin is participant', '管理員不能處理自己合作案的異常');
-select throws_ok(
+  '管理員可以處理自己合作案的異常');
+select lives_ok(
   format($$select public.resolve_payment_anomaly(%s, '自己處理')$$, current_setting('sh.an2')),
-  '42501', 'admin is participant', '異常只對到付款單：依付款單所屬合作案判斷');
+  '異常只對到付款單：管理員也可以處理');
 select lives_ok(
   format($$select public.resolve_payment_anomaly(%s, '查無此單，忽略')$$, current_setting('sh.an3')),
   '對不到合作案的異常照常處理');
 select is(public.set_creator_status('00000000-0000-0000-0000-0000000e5016', 'suspend', '違規'), 'suspended',
   '管理員可以停權沒有合作關係的創作者');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000e5030","role":"authenticated","aal":"aal2"}', true);
-select lives_ok(
+select throws_ok(
   format($$select public.resolve_payment_anomaly(%s, '已確認')$$, current_setting('sh.an1')),
-  '其他管理員可以處理');
-select is(public.mark_message_reviewed('00000000-0000-0000-0000-0000000e5b01'), true, '其他管理員可以審訊息');
+  '55000', 'anomaly already resolved', '已處理過的異常，其他管理員不能再處理');
+select is(public.mark_message_reviewed('00000000-0000-0000-0000-0000000e5b01'), false, '已審過的訊息，其他管理員再審回 false');
 select is(public.set_creator_status('00000000-0000-0000-0000-0000000e5016', 'unsuspend'), 'approved', '其他管理員可以恢復');
+select is(public.set_creator_status('00000000-0000-0000-0000-0000000e5014', 'unsuspend'), 'approved', '其他管理員可以恢復合作對象');
 select is(
   (select resolved_by::text from public.payment_anomalies where id = current_setting('sh.an1')::bigint),
-  '00000000-0000-0000-0000-0000000e5030', 'resolved_by 記下處理人');
+  '00000000-0000-0000-0000-0000000e5003', 'resolved_by 記下處理人');
 reset role;
 select is(
   (select actor_kind || '|' || actor_id::text || '|' || coalesce(collaboration_id::text, 'null') || '|' || subject_id::text || '|' || note
      from public.audit_logs
     where action = 'payment_anomaly_resolved' and note = 'anomaly ' || current_setting('sh.an1')),
-  'admin|00000000-0000-0000-0000-0000000e5030|null|00000000-0000-0000-0000-0000000e5d03|anomaly ' || current_setting('sh.an1'),
+  'admin|00000000-0000-0000-0000-0000000e5003|null|00000000-0000-0000-0000-0000000e5d03|anomaly ' || current_setting('sh.an1'),
   '處理異常寫 audit（合作案記在 subject_id，參與者讀不到）');
 select is(
   (select coalesce(subject_id::text, 'null') || '|' || actor_kind from public.audit_logs
@@ -472,11 +473,11 @@ select is(
 set local role service_role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 select lives_ok(
-  format($$select public.resolve_payment_anomaly(%s, '備用 SQL')$$, current_setting('sh.an2')),
-  'service_role（system）處理不受參與者限制');
+  format($$select public.resolve_payment_anomaly(%s, '備用 SQL')$$, current_setting('sh.an4')),
+  'service_role（system）可以處理異常');
 reset role;
 select is(
-  (select coalesce(resolved_by::text, 'null') from public.payment_anomalies where id = current_setting('sh.an2')::bigint),
+  (select coalesce(resolved_by::text, 'null') from public.payment_anomalies where id = current_setting('sh.an4')::bigint),
   'null', 'system 處理時 resolved_by 是 null');
 
 -- ===== 11. (L7) 超長文字先擋 =====
@@ -537,7 +538,7 @@ select is(public.is_admin(), false, '沒有 aal claim：不是管理員');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000e5030","role":"authenticated","aal":"aal2"}', true);
 select is(public.is_admin(), true, 'aal2 的管理員：is_admin() 是 true');
 select lives_ok($$select * from public.admin_overview()$$, 'aal2：admin_overview 可以');
-select is((select count(*)::int from public.payment_anomalies where merchant_trade_no like 'KLSECHARD%'), 3,
+select is((select count(*)::int from public.payment_anomalies where merchant_trade_no like 'KLSECHARD%'), 4,
   'aal2：讀得到 payment_anomalies');
 select is((select count(*)::int from public.message_reviews where message_id = '00000000-0000-0000-0000-0000000e5b01'), 1,
   'aal2：讀得到 message_reviews');
