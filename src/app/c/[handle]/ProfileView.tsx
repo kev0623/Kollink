@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { BadgeCheck, ExternalLink, Lock, MapPin, Star } from "lucide-react";
+import { BadgeCheck, Lock, MapPin, Star } from "lucide-react";
 import { VerifiedBadge } from "@/components/ui/VerifiedBadge";
+import { PortfolioGallery } from "@/components/creators/PortfolioGallery";
 import { ThreadCanvas } from "@/components/thread/ThreadCanvas";
 import { btn, cardPad, h2 } from "@/components/ui/styles";
 import { InvitePanel } from "@/components/collabs/InvitePanel";
@@ -233,33 +234,10 @@ function Stat({ label, value }: { label: string; value: string }) {
 function PortfolioGrid({ name, items }: { name: string; items: PortfolioItem[] }) {
   return (
     <Section title="作品" card>
-      <ul className="grid grid-cols-2 gap-2 md:grid-cols-3">
-        {items.map((it, i) => {
-          const img = (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={creatorMediaUrl(it.imagePath) ?? undefined} alt={`${name} 的作品 ${i + 1}`} loading="lazy"
-              className="aspect-square w-full rounded-input bg-subtle object-cover"
-            />
-          );
-          return (
-            <li key={it.imagePath} className="relative">
-              {it.linkUrl ? (
-                <a
-                  href={it.linkUrl} target="_blank" rel="noopener noreferrer"
-                  className="block rounded-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
-                >
-                  {img}
-                  <span className="absolute right-2 top-2 rounded-btn bg-surface p-1 text-ink">
-                    <ExternalLink size={14} strokeWidth={1.5} aria-hidden="true" />
-                  </span>
-                  <span className="sr-only">（在 Instagram 開啟，另開新分頁）</span>
-                </a>
-              ) : img}
-            </li>
-          );
-        })}
-      </ul>
+      <PortfolioGallery
+        name={name}
+        items={items.flatMap((it) => { const src = creatorMediaUrl(it.imagePath); return src ? [{ src, linkUrl: it.linkUrl }] : []; })}
+      />
     </Section>
   );
 }
