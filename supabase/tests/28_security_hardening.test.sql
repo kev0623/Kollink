@@ -111,7 +111,8 @@ select is(
   -- 評價（20261202000100_reviews.sql）：創作者公開頁要給訪客看已公開的評價與評分統計
   -- 公開的創作者列表（20261203000100_public_creators.sql）：首頁與 /creators
   -- 完整報價公開（20261204000100_gate_followers.sql）：list_creator_rates
-  array['get_public_creator', 'list_creator_rates', 'list_creator_reviews', 'list_public_creators', 'review_stats'], 'anon 只能執行公開頁需要的五個函式');
+  -- 平台名稱（20261206000100_creator_platforms.sql）：公開頁與列表顯示創作者經營哪些平台
+  array['get_public_creator', 'list_creator_platforms', 'list_creator_rates', 'list_creator_reviews', 'list_public_creators', 'review_stats'], 'anon 只能執行公開頁需要的六個函式');
 select ok(not has_sequence_privilege('authenticated', 'public.audit_logs_id_seq', 'USAGE')
           and not has_sequence_privilege('anon', 'public.payment_anomalies_id_seq', 'USAGE'), 'API 角色沒有 sequence 權限');
 create table public.sechard_tmp (x integer);

@@ -5,6 +5,7 @@ import { CreatorReviewActions } from "./CreatorReviewActions";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { rows, textLink } from "@/components/ui/styles";
+import { platformDef } from "@/lib/platforms";
 
 /** 審核列表：一列一位創作者（手機也是直式卡片，不用表格）。 */
 export function CreatorReviewList({ items }: { items: AdminCreator[] }) {
@@ -19,14 +20,21 @@ export function CreatorReviewList({ items }: { items: AdminCreator[] }) {
           </div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
             <dt className="text-muted">網址代稱</dt><dd className="min-w-0 break-all">{c.handle ? `@${c.handle}` : "—"}</dd>
-            <dt className="text-muted">IG</dt>
-            <dd className="min-w-0 break-all">
-              {c.igUsername ? (
-                <a href={igUrl(c.igUsername)} target="_blank" rel="noopener noreferrer" className={textLink}>
-                  {c.igUsername}
-                </a>
-              ) : "—"}
-              <span className="text-muted">（自填粉絲 {formatNumber(c.followerCount)}）</span>
+            <dt className="text-muted">平台</dt>
+            <dd className="min-w-0 space-y-1 break-all">
+              {c.platforms.length === 0 && c.igUsername && (
+                <p>
+                  <a href={igUrl(c.igUsername)} target="_blank" rel="noopener noreferrer" className={textLink}>{c.igUsername}</a>
+                  <span className="text-muted">（Instagram，自填粉絲 {formatNumber(c.followerCount)}）</span>
+                </p>
+              )}
+              {c.platforms.map((p) => (
+                <p key={p.platform}>
+                  <a href={platformDef(p.platform).url(p.username)} target="_blank" rel="noopener noreferrer" className={textLink}>{p.username}</a>
+                  <span className="text-muted">（{platformDef(p.platform).label.zh}，自填粉絲 {formatNumber(p.followerCount)}）</span>
+                </p>
+              ))}
+              {c.platforms.length === 0 && !c.igUsername && "—"}
             </dd>
             {c.verificationCode && (
               <>

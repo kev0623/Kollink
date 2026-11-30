@@ -126,8 +126,8 @@ select throws_ok($$select public.update_creator_public_profile(null, array['日�
   '22023', 'invalid style_tags', '風格標籤不可重複');
 select throws_ok($$select public.update_creator_public_profile(null, array[E'​'], '{}', null, null, null)$$,
   '22023', 'invalid style_tags', '只有零寬空白的標籤視為空白');
-select throws_ok($$select public.update_creator_public_profile(null, '{}', array['a','b','c','d','e','f','g'], null, null, null)$$,
-  '22023', 'invalid collab_types', '想接的合作最多 6 個');
+select throws_ok($$select public.update_creator_public_profile(null, '{}', array['a','b','c','d','e','f','g','h','i','j'], null, null, null)$$,
+  '22023', 'invalid collab_types', '想接的合作最多 9 個');
 select throws_ok($$select public.update_creator_public_profile(null, '{}', array[repeat('長', 21)], null, null, null)$$,
   '22023', 'invalid collab_types', '每個合作形式最多 20 字');
 select throws_ok($$select public.update_creator_public_profile(null, '{}', '{}', 100.5, null, null)$$,

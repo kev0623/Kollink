@@ -40,9 +40,9 @@ insert into public.collaboration_reviews (collaboration_id, author_id, subject_i
   ('00000000-0000-0000-0000-0000000e3c01', '00000000-0000-0000-0000-0000000e3001', '00000000-0000-0000-0000-0000000e3011', 'brand', 5, now() - interval '1 day', null),
   ('00000000-0000-0000-0000-0000000e3c02', '00000000-0000-0000-0000-0000000e3001', '00000000-0000-0000-0000-0000000e3013', 'brand', 1, now() - interval '1 day', now());
 
-select ok(has_function_privilege('anon', 'public.list_public_creators(text, text, text, text, integer, integer)', 'EXECUTE'), 'anon 可以呼叫');
-select ok(has_function_privilege('authenticated', 'public.list_public_creators(text, text, text, text, integer, integer)', 'EXECUTE'), 'authenticated 可以呼叫');
-select ok(not has_function_privilege('service_role', 'public.list_public_creators(text, text, text, text, integer, integer)', 'EXECUTE'), 'service_role 不能呼叫');
+select ok(has_function_privilege('anon', 'public.list_public_creators(text, text, text, text, integer, integer, text)', 'EXECUTE'), 'anon 可以呼叫');
+select ok(has_function_privilege('authenticated', 'public.list_public_creators(text, text, text, text, integer, integer, text)', 'EXECUTE'), 'authenticated 可以呼叫');
+select ok(not has_function_privilege('service_role', 'public.list_public_creators(text, text, text, text, integer, integer, text)', 'EXECUTE'), 'service_role 不能呼叫');
 
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);

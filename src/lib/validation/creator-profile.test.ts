@@ -48,8 +48,8 @@ describe("validatePublicProfileInput", () => {
     expect(validatePublicProfileInput({ ...ok, styleTags: ["長".repeat(13)] })?.styleTags).toBe(msg);
     expect(validatePublicProfileInput({ ...ok, styleTags: ["日系", "日系"] })?.styleTags).toBe(msg);
   });
-  it("想接的合作：最多 6 個、每個 20 字", () => {
-    expect(validatePublicProfileInput({ ...ok, collabTypes: ["a", "b", "c", "d", "e", "f", "g"] })?.collabTypes)
+  it("想接的合作：最多 9 個、每個 20 字", () => {
+    expect(validatePublicProfileInput({ ...ok, collabTypes: ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"] })?.collabTypes)
       .toBe("請重新選擇想接的合作");
   });
   it("互動率：0–100，最多兩位小數", () => {

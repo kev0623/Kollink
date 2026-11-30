@@ -213,7 +213,7 @@ select count(*) from information_schema.tables where table_schema = 'public' and
    `SITE_URL` 用來組 LINE 的回呼網址（不會看請求的 Host 標頭）；只設 `SITE_URL` 不會開啟綠界付款（付款還需要 `ECPAY_*`）。
 7. 重新部署：Deployments → 最新一筆 Production → ⋯ → Redeploy。
 8. 測試（用無痕視窗、頻道 Developing 時用已加入 Tester 的 LINE 帳號）：
-   - [ ] `/signup` 選「創作者」→「使用 LINE 登入」→ LINE 同意畫面要列出 Email → 回到網站顯示「要綁定的 LINE 帳號：（你的 LINE 名稱）」與 LINE 的 Email → 按「寄驗證碼到這個信箱」→ 收信輸入驗證碼 → 進入建立創作者檔案（一步一題：領取公開頁網址 → 名字 → IG 帳號與粉絲數 → 地區與領域 → 報價至少一種 → 送出後到 `/creator/welcome`）。
+   - [ ] `/signup` 選「創作者」→「使用 LINE 登入」→ LINE 同意畫面要列出 Email → 回到網站顯示「要綁定的 LINE 帳號：（你的 LINE 名稱）」與 LINE 的 Email → 按「寄驗證碼到這個信箱」→ 收信輸入驗證碼 → 進入建立創作者檔案（一步一題：領取公開頁網址 → 名字 → 經營的平台（IG、YouTube、Threads、抖音，至少一個，各填帳號與粉絲數）→ 地區與領域 → 報價至少一種（項目跟著選的平台） → 送出後到 `/creator/welcome`）。
    - [ ] 登出後再用 LINE 登入 → 不需要驗證碼，直接進入。
    - [ ] 用已經以 Email 註冊過的信箱的 LINE 帳號登入 → 同樣的驗證碼畫面 → 輸入驗證碼 → 進到原本的帳號（不會多一個帳號）。
    - [ ] 已經登入的瀏覽器再按「使用 LINE 登入」（未綁定的 LINE）→ 會先登出、出現驗證碼畫面。
@@ -277,7 +277,7 @@ returning user_id;
 
 ### 審核創作者
 
-`/admin/creators`：打開 IG，確認自我介紹裡有驗證碼、粉絲數合理，再按「核准」。不通過按「退回」並寫原因（創作者看得到，修正後可以重新送審）。停權（原因必填，創作者看得到）會讓公開頁下架、所有對話暫停；「解除停權」恢復。
+`/admin/creators`：打開創作者列出的平台帳號（任一個），確認自我介紹裡有驗證碼、粉絲數合理，再按「核准」。不通過按「退回」並寫原因（創作者看得到，修正後可以重新送審）。停權（原因必填，創作者看得到）會讓公開頁下架、所有對話暫停；「解除停權」恢復。
 
 **備用 SQL**（後台無法使用時；`填入網址代稱` 從 Studio 的 `creator_profiles` 複製）。動作是 `approve`（核准）、`reject`（退回）、`suspend`（停權）、`unsuspend`（解除停權）；退回與停權要填原因，核准與解除填 `null`：
 ```sql
@@ -485,9 +485,9 @@ commit;
 | 作品圖、自介、類別、風格、互動率、評價 | 看得到 | 看得到 |
 | 報價（各合作形式） | 看得到 | 看得到 |
 | 粉絲數 | 看不到（顯示「登入後顯示」） | 看得到 |
-| 作品的 IG 貼文連結、IG 帳號 | 看不到 | 看得到 |
+| 作品的 IG 貼文連結、各平台帳號與粉絲數 | 看不到（只看得到經營哪些平台） | 看得到 |
 
-規則在資料庫執行（`20261204000100_gate_followers.sql`）：訪客對 `creator_profiles.follower_count`、`ig_username` 與 `creator_portfolio_items.link_url` 沒有讀取權限；`get_public_creator`、`list_public_creators` 對訪客回傳的粉絲數是 null，訪客也不能依粉絲數排序或用 IG 帳號搜尋。報價經由 `list_creator_rates`（訪客可呼叫）讀取，`creator_rates` 資料表本身的授權不變。目的是讓公開頁能被搜尋引擎收錄，同時把粉絲數與帳號連結留給註冊的人。
+規則在資料庫執行（`20261204000100_gate_followers.sql`）：訪客對 `creator_profiles.follower_count`、`ig_username` 與 `creator_portfolio_items.link_url` 沒有讀取權限；`get_public_creator`、`list_public_creators` 對訪客回傳的粉絲數是 null，訪客也不能依粉絲數排序或用 IG 帳號搜尋。多平台（`20261206000100_creator_platforms.sql`）：平台資料在 `creator_platforms`，只能經由函式讀；`list_creator_platforms` 對訪客只回傳平台名稱，帳號與粉絲數是 null。報價經由 `list_creator_rates`（訪客可呼叫）讀取，`creator_rates` 資料表本身的授權不變。目的是讓公開頁能被搜尋引擎收錄，同時把粉絲數與帳號連結留給註冊的人。
 
 ## 評價
 

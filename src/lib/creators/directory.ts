@@ -1,5 +1,6 @@
 // 公開的創作者列表（/creators 與首頁）：查詢參數、型別與轉換。server 與 client 都能 import。
-// 資料庫：list_public_creators（20261203000100_public_creators.sql）。
+// 資料庫：list_public_creators（20261206000100_creator_platforms.sql 是目前的版本）。
+import { isPlatformId, platformDef, type PlatformId } from "@/lib/platforms";
 import type { L } from "@/lib/lang";
 import { optionLabel } from "@/lib/lang";
 import { CATEGORIES, REGIONS } from "@/lib/options";
@@ -24,7 +25,9 @@ export function directorySortsFor(signedIn: boolean) {
   return DIRECTORY_SORTS.filter((s) => signedIn || s.value !== "followers");
 }
 
-export type DirectoryQuery = { q: string; category: string | null; region: string | null; sort: DirectorySort; page: number };
+export type DirectoryQuery = {
+  q: string; platform: PlatformId | null; category: string | null; region: string | null; sort: DirectorySort; page: number;
+};
 
 type Param = string | string[] | undefined;
 const first = (v: Param): string => (Array.isArray(v) ? v[0] ?? "" : v ?? "");
@@ -33,10 +36,12 @@ const first = (v: Param): string => (Array.isArray(v) ? v[0] ?? "" : v ?? "");
 export function parseDirectoryQuery(sp: Record<string, Param>): DirectoryQuery {
   const q = [...first(sp.q).trim()].slice(0, DIRECTORY_QUERY_MAX).join("");
   const category = first(sp.category);
+  const platform = first(sp.platform);
   const region = first(sp.region);
   const sort = first(sp.sort);
   return {
     q,
+    platform: isPlatformId(platform) ? platform : null,
     category: (CATEGORIES as readonly string[]).includes(category) ? category : null,
     region: (REGIONS as readonly string[]).includes(region) ? region : null,
     sort: DIRECTORY_SORTS.some((s) => s.value === sort) ? (sort as DirectorySort) : "newest",
@@ -48,6 +53,7 @@ export function parseDirectoryQuery(sp: Record<string, Param>): DirectoryQuery {
 export function directoryHref(q: Partial<DirectoryQuery>): string {
   const p = new URLSearchParams();
   if (q.q) p.set("q", q.q);
+  if (q.platform) p.set("platform", q.platform);
   if (q.category) p.set("category", q.category);
   if (q.region) p.set("region", q.region);
   if (q.sort && q.sort !== "newest") p.set("sort", q.sort);
@@ -57,7 +63,7 @@ export function directoryHref(q: Partial<DirectoryQuery>): string {
 }
 
 export function hasDirectoryFilter(q: DirectoryQuery): boolean {
-  return q.q !== "" || q.category !== null || q.region !== null;
+  return q.q !== "" || q.platform !== null || q.category !== null || q.region !== null;
 }
 
 export type DirectoryRow = {
@@ -72,6 +78,7 @@ export type DirectoryRow = {
   avg_rating: number | string | null;
   review_count: number | null;
   min_price?: number | null;
+  platforms?: string[] | null;
   total_count: number | string | null;
 };
 
@@ -89,6 +96,8 @@ export type DirectoryCreator = {
   reviewCount: number;
   /** 起價（所有報價的最低價）；沒有報價是 null。公開顯示 */
   minPrice: number | null;
+  /** 經營的平台（公開資訊） */
+  platforms: PlatformId[];
 };
 
 function num(v: number | string | null): number | null {
@@ -114,6 +123,7 @@ export function toDirectory(rows: DirectoryRow[]): { items: DirectoryCreator[]; 
       rating: reviewCount > 0 ? num(r.avg_rating) : null,
       reviewCount,
       minPrice: r.min_price ?? null,
+      platforms: (r.platforms ?? []).filter(isPlatformId),
     });
   }
   return { items, total: num(rows[0]?.total_count ?? null) ?? 0 };
@@ -122,7 +132,10 @@ export function toDirectory(rows: DirectoryRow[]): { items: DirectoryCreator[]; 
 /** 結果標題：「美妝・台北市的創作者」「「小美」的搜尋結果」「所有創作者」（雙語） */
 export function directoryHeading(q: DirectoryQuery): L {
   if (q.q) return { zh: `「${q.q}」的搜尋結果`, en: `Results for “${q.q}”` };
-  const parts = [q.category, q.region].filter((p): p is string => Boolean(p)).map(optionLabel);
+  const parts = [
+    ...(q.platform ? [platformDef(q.platform).label] : []),
+    ...[q.category, q.region].filter((p): p is string => Boolean(p)).map(optionLabel),
+  ];
   return parts.length > 0
     ? { zh: `${parts.map((p) => p.zh).join("・")}的創作者`, en: `${parts.map((p) => p.en).join(", ")} creators` }
     : { zh: "所有創作者", en: "All creators" };

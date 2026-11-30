@@ -1,3 +1,4 @@
+import { validatePlatforms, type PlatformEntry } from "@/lib/platforms";
 // 規則與 supabase/migrations/20261123000100_accounts.sql 一致；資料庫是最後防線。
 
 export const HANDLE_RE = /^[a-z0-9_.]{3,30}$/;
@@ -79,8 +80,8 @@ export function validateBrandInput(i: BrandInput): Record<string, string> | null
 export type CreatorInput = {
   displayName: string;
   handle: string;
-  igUsername: string;
-  followerCount: string;
+  /** 經營的平台（至少一個），規則見 src/lib/platforms.ts */
+  platforms: PlatformEntry[];
   region: string;
   categories: string[];
 };
@@ -91,10 +92,7 @@ export function validateCreatorInput(i: CreatorInput): Record<string, string> | 
   if (hasBidi(name)) e.displayName = BAD_CHAR_MESSAGE;
   else if (len(name) < 1 || len(name) > 40) e.displayName = "請填寫顯示名稱（40 字以內）";
   if (!HANDLE_RE.test(cleanText(i.handle))) e.handle = "網址只能用小寫英文、數字、底線和點，3–30 字";
-  if (!IG_RE.test(normalizeIgUsername(i.igUsername))) e.igUsername = "請填寫正確的 IG 帳號";
-  const followers = cleanText(i.followerCount);
-  if (!/^\d{1,9}$/.test(followers)) e.followerCount = "請填寫粉絲數（整數）";
-  else if (Number(followers) > MAX_FOLLOWER_COUNT) e.followerCount = "粉絲數不能超過 1 億";
+  Object.assign(e, validatePlatforms(i.platforms));
   const region = cleanText(i.region);
   if (hasBidi(region)) e.region = BAD_CHAR_MESSAGE;
   else if (len(region) < 1 || len(region) > 30) e.region = "請選擇地區";

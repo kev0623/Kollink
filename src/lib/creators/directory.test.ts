@@ -10,15 +10,15 @@ const row = (over: Partial<DirectoryRow> = {}): DirectoryRow => ({
 
 describe("parseDirectoryQuery", () => {
   it("沒有參數時是預設值", () => {
-    expect(parseDirectoryQuery({})).toEqual({ q: "", category: null, region: null, sort: "newest", page: 1 });
+    expect(parseDirectoryQuery({})).toEqual({ q: "", platform: null, category: null, region: null, sort: "newest", page: 1 });
   });
   it("接受清單內的值", () => {
     expect(parseDirectoryQuery({ q: " 小美 ", category: "美妝", region: "台北市", sort: "rating", page: "3" }))
-      .toEqual({ q: "小美", category: "美妝", region: "台北市", sort: "rating", page: 3 });
+      .toEqual({ q: "小美", platform: null, category: "美妝", region: "台北市", sort: "rating", page: 3 });
   });
   it("不認得的值退回預設，不報錯", () => {
     expect(parseDirectoryQuery({ category: "", region: "火星", sort: "cheapest", page: "abc" }))
-      .toEqual({ q: "", category: null, region: null, sort: "newest", page: 1 });
+      .toEqual({ q: "", platform: null, category: null, region: null, sort: "newest", page: 1 });
     expect(parseDirectoryQuery({ category: ["美食", "美妝"], q: ["a", "b"] })).toMatchObject({ category: "美食", q: "a" });
   });
   it("關鍵字截到上限（以字為單位）", () => {
@@ -36,7 +36,7 @@ describe("directoryHref", () => {
       .toBe("/creators?q=%E5%B0%8F%E7%BE%8E+a%26b&category=%E7%BE%8E%E5%A6%9D&sort=followers&page=2");
   });
   it("和 parseDirectoryQuery 可以來回", () => {
-    const q = { q: "mei", category: "旅遊", region: "高雄市", sort: "rating" as const, page: 4 };
+    const q = { q: "mei", platform: "threads" as const, category: "旅遊", region: "高雄市", sort: "rating" as const, page: 4 };
     const sp = Object.fromEntries(new URL(directoryHref(q), "http://x").searchParams);
     expect(parseDirectoryQuery(sp)).toEqual(q);
   });
@@ -48,7 +48,7 @@ describe("toDirectory", () => {
       total: 27,
       items: [{
         handle: "mei", displayName: "小美", avatarPath: null, coverPath: null, region: "台北市", categories: ["美妝"],
-        followerCount: 1200, engagementRate: 3.5, rating: 4.8, reviewCount: 3, minPrice: 3000,
+        followerCount: 1200, engagementRate: 3.5, rating: 4.8, reviewCount: 3, minPrice: 3000, platforms: [],
       }],
     });
   });
@@ -72,7 +72,7 @@ describe("toDirectory", () => {
 });
 
 describe("標題與篩選", () => {
-  const base = { q: "", category: null, region: null, sort: "newest" as const, page: 1 };
+  const base = { q: "", platform: null as "youtube" | null, category: null, region: null, sort: "newest" as const, page: 1 };
   it("directoryHeading", () => {
     expect(directoryHeading(base)).toEqual({ zh: "所有創作者", en: "All creators" });
     expect(directoryHeading({ ...base, category: "美妝", region: "台北市" })).toEqual({ zh: "美妝・台北市的創作者", en: "Beauty, Taipei creators" });
@@ -81,5 +81,18 @@ describe("標題與篩選", () => {
   it("hasDirectoryFilter：排序與頁數不算篩選", () => {
     expect(hasDirectoryFilter({ ...base, sort: "rating", page: 3 })).toBe(false);
     expect(hasDirectoryFilter({ ...base, region: "台北市" })).toBe(true);
+  });
+});
+
+describe("平台篩選", () => {
+  it("網址參數 platform：認得的平台才收", () => {
+    expect(parseDirectoryQuery({ platform: "youtube" }).platform).toBe("youtube");
+    expect(parseDirectoryQuery({ platform: "facebook" }).platform).toBeNull();
+  });
+  it("寫進網址、算篩選、出現在標題", () => {
+    const q = { ...parseDirectoryQuery({}), platform: "tiktok" as const };
+    expect(directoryHref(q)).toBe("/creators?platform=tiktok");
+    expect(hasDirectoryFilter(q)).toBe(true);
+    expect(directoryHeading({ ...q, category: "美食" })).toEqual({ zh: "抖音・美食的創作者", en: "TikTok, Food creators" });
   });
 });

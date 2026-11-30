@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isPlatformId, type PlatformId } from "@/lib/platforms";
 import { homeFor, type Role } from "./post-login";
 import { mfaRedirectPath, REQUEST_PATH_HEADER } from "./admin-next";
 
@@ -17,7 +18,9 @@ export type CurrentUser = {
   brand: { brandName: string; industry: string | null; logoPath: string | null } | null;
   creator: {
     handle: string;
-    igUsername: string;
+    igUsername: string | null;
+    /** 經營的平台（依 instagram、youtube、threads、tiktok 排序） */
+    platforms: { platform: PlatformId; username: string; followerCount: number }[];
     followerCount: number;
     region: string | null;
     categories: string[];
@@ -60,19 +63,23 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   }
 
   if (profile?.role === "creator") {
-    const [{ data: c, error: e1 }, { data: v, error: e2 }] = await Promise.all([
+    const [{ data: c, error: e1 }, { data: v, error: e2 }, { data: pl, error: e3 }] = await Promise.all([
       supabase.from("creator_profiles")
         .select("handle, ig_username, follower_count, region, categories, status, handle_locked_at, review_note")
         .eq("user_id", user.id).maybeSingle(),
       supabase.from("creator_verifications").select("code").eq("user_id", user.id).maybeSingle(),
+      supabase.rpc("list_creator_platforms", { p_creator_id: user.id }),
     ]);
     if (e1) throw e1;
     if (e2) throw e2;
+    if (e3) throw e3;
     return {
       ...base,
       creator: c ? {
         handle: c.handle,
         igUsername: c.ig_username,
+        platforms: (pl ?? []).flatMap((p) => isPlatformId(p.platform) && p.username !== null
+          ? [{ platform: p.platform, username: p.username, followerCount: p.follower_count ?? 0 }] : []),
         followerCount: c.follower_count,
         region: c.region,
         categories: c.categories,

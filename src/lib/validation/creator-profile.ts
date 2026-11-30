@@ -50,7 +50,7 @@ export function validatePublicProfileInput(i: PublicProfileInput): Record<string
     e.styleTags = "最多 8 個標籤，每個 12 字以內，不可重複";
   }
   if (
-    i.collabTypes.length > 6 ||
+    i.collabTypes.length > 9 ||
     i.collabTypes.some((t) => hasBidi(t) || len(t) < 1 || len(t) > 20) ||
     hasDuplicates(i.collabTypes)
   ) {

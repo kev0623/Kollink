@@ -52,7 +52,7 @@ async function Results({ searchParams }: Props) {
   const with_ = (over: Partial<DirectoryQuery>) => directoryHref({ ...q, page: 1, ...over });
   return (
     <>
-      <div className="mt-6"><SearchBar q={q.q} category={q.category} /></div>
+      <div className="mt-6"><SearchBar q={q.q} platform={q.platform} category={q.category} /></div>
       <nav aria-label="類別 Categories" className="scroll-fade-x mt-4 flex gap-1 overflow-x-auto border-b border-line">
         {[null, ...CATEGORIES].map((c) => {
           const on = q.category === c;

@@ -1,33 +1,37 @@
 "use client";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { ChevronLeft, ExternalLink, Lightbulb, PartyPopper } from "lucide-react";
-import { InstagramIcon } from "@/components/ui/InstagramIcon";
+import { ChevronLeft, Lightbulb, PartyPopper } from "lucide-react";
+import { PlatformIcon } from "@/components/ui/PlatformIcon";
+import { PlatformFields } from "@/components/forms/PlatformFields";
 import { Field } from "@/components/forms/Field";
 import { ErrorText } from "@/components/ui/ErrorText";
 import { btn, cardPad, input } from "@/components/ui/styles";
 import { CategoryPicker } from "@/components/forms/CategoryPicker";
-import { COLLAB_TYPES, REGIONS } from "@/lib/options";
-import { IG_RE, normalizeIgUsername, validateCreatorInput } from "@/lib/validation/onboarding";
+import { REGIONS } from "@/lib/options";
+import { PLATFORMS, RATE_ITEMS, rateTypesFor, type PlatformEntry } from "@/lib/platforms";
+import { validateCreatorInput } from "@/lib/validation/onboarding";
 import { validateRates } from "@/lib/validation/creator-profile";
 import type { FormState } from "@/lib/auth/account-errors";
 import { OnboardingProgress } from "@/components/auth/OnboardingProgress";
 import { checkHandleAction, createCreatorAccountAction } from "./actions";
 
-/** 一步一題：領取網址 → 確認 → 名字 → IG → 地區與領域 → 報價（至少一種）。送出後到 /creator/welcome。 */
-const STEPS = ["handle", "claimed", "name", "ig", "about", "rates"] as const;
+/** 一步一題：領取網址 → 確認 → 名字 → 平台 → 地區與領域 → 報價（至少一種）。送出後到 /creator/welcome。 */
+const STEPS = ["handle", "claimed", "name", "platforms", "about", "rates"] as const;
 type Step = (typeof STEPS)[number];
 const LAST: Step = "rates";
 
 /** 伺服器回報錯誤的欄位屬於哪一步（回到那一步讓人修正）。 */
 const STEP_OF_FIELD: Record<string, Step> = {
-  handle: "handle", displayName: "name", igUsername: "ig", followerCount: "ig", region: "about", categories: "about",
+  handle: "handle", displayName: "name", platforms: "platforms", region: "about", categories: "about",
 };
+const stepOfField = (k: string): Step | undefined =>
+  STEP_OF_FIELD[k] ?? (k.startsWith("platform:") || k.startsWith("followers:") ? "platforms" : k.startsWith("price:") ? "rates" : undefined);
 
 const TITLES: Record<Step, string> = {
   handle: "領取你的專屬網址",
   claimed: "",
   name: "要怎麼稱呼你？",
-  ig: "你的 IG 帳號",
+  platforms: "你經營哪些平台？",
   about: "你在哪裡、拍什麼內容？",
   rates: "設定你的報價",
 };
@@ -38,8 +42,7 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
   const [step, setStep] = useState<Step>("handle");
   const [handle, setHandle] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [ig, setIg] = useState("");
-  const [followers, setFollowers] = useState("");
+  const [platforms, setPlatforms] = useState<PlatformEntry[]>([]);
   const [region, setRegion] = useState("");
   const [categories, setCategories] = useState<string[]>([]);
   const [offered, setOffered] = useState<string[]>([]);
@@ -49,7 +52,7 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
 
   const [state, action, pending] = useActionState<FormState, FormData>(async (prev, fd) => {
     const res = await createCreatorAccountAction(prev, fd);
-    const first = Object.keys(res.fieldErrors ?? {}).map((k) => STEP_OF_FIELD[k]).find(Boolean);
+    const first = Object.keys(res.fieldErrors ?? {}).map(stepOfField).find(Boolean);
     if (first) setStep(first);
     setLocal({});
     return res;
@@ -64,9 +67,10 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
   }, [step]);
 
   const fe = { ...(state.fieldErrors ?? {}), ...local };
-  /** 填的 IG 帳號格式正確時才有值（去掉 @），用來產生「在 Instagram 開啟」的連結 */
-  const igName = IG_RE.test(normalizeIgUsername(ig)) ? normalizeIgUsername(ig) : "";
-  const input_ = { displayName, handle, igUsername: ig, followerCount: followers, region, categories };
+  const input_ = { displayName, handle, platforms, region, categories };
+  /** 報價可以選的項目跟著勾選的平台走 */
+  const rateTypes = rateTypesFor(platforms.map((p) => p.platform));
+  const chosen = offered.filter((t) => rateTypes.includes(t));
 
   function go(to: Step) {
     setLocal({});
@@ -81,7 +85,7 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
   /** 只看這一步的欄位有沒有錯。 */
   function errorsFor(fields: string[]): Record<string, string> {
     const all = validateCreatorInput(input_) ?? {};
-    return Object.fromEntries(fields.filter((f) => all[f]).map((f) => [f, all[f]]));
+    return Object.fromEntries(Object.keys(all).filter((k) => fields.includes(k) || fields.some((f) => f.endsWith(":") && k.startsWith(f))).map((k) => [k, all[k]]));
   }
   function advance(fields: string[], to: Step) {
     const errs = errorsFor(fields);
@@ -98,10 +102,10 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
     });
   }
   function ratesProblem(): Record<string, string> | null {
-    const filled = offered.map((t) => ({ collabType: t, price: (prices[t] ?? "").replace(/[,，\s]/g, "") }));
+    const filled = chosen.map((t) => ({ collabType: t, price: (prices[t] ?? "").replace(/[,，\s]/g, "") }));
     const errs: Record<string, string> = { ...validateRates(filled.filter((r) => r.price !== "")) };
     for (const r of filled) if (r.price === "") errs[`price:${r.collabType}`] = "請填價格";
-    if (offered.length === 0) errs.rates = "至少選一種合作形式並填價格";
+    if (chosen.length === 0) errs.rates = "至少選一種合作形式並填價格";
     return Object.keys(errs).length > 0 ? errs : null;
   }
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -113,13 +117,13 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
     e.preventDefault();
     if (step === "handle") claim();
     else if (step === "claimed") go("name");
-    else if (step === "name") advance(["displayName"], "ig");
-    else if (step === "ig") advance(["igUsername", "followerCount"], "about");
+    else if (step === "name") advance(["displayName"], "platforms");
+    else if (step === "platforms") advance(["platforms", "platform:", "followers:"], "about");
     else if (step === "about") advance(["region", "categories"], "rates");
   }
   function toggleType(t: string) {
     setLocal({});
-    setOffered((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : COLLAB_TYPES.filter((x) => x === t || cur.includes(x))));
+    setOffered((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : RATE_ITEMS.map((r) => r.type).filter((x) => x === t || cur.includes(x))));
   }
 
   const busy = pending || checking;
@@ -131,11 +135,15 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
         {next && <input type="hidden" name="next" value={next} />}
         <input type="hidden" name="handle" value={handle} />
         <input type="hidden" name="displayName" value={displayName} />
-        <input type="hidden" name="igUsername" value={ig} />
-        <input type="hidden" name="followerCount" value={followers} />
+        {step !== "platforms" && platforms.map((p) => (
+          <span key={p.platform} hidden>
+            <input type="hidden" name={`platform:${p.platform}`} value={p.username} />
+            <input type="hidden" name={`followers:${p.platform}`} value={p.followers} />
+          </span>
+        ))}
         <input type="hidden" name="region" value={region} />
         {step !== "about" && categories.map((c) => <input key={c} type="hidden" name="categories" value={c} />)}
-        {offered.map((t) => <input key={t} type="hidden" name={`price:${t}`} value={prices[t] ?? ""} />)}
+        {chosen.map((t) => <input key={t} type="hidden" name={`price:${t}`} value={prices[t] ?? ""} />)}
 
         {step !== "handle" && (
           <button type="button" onClick={back} disabled={busy} className={`${btn.icon} -ml-2 bg-subtle`}>
@@ -149,7 +157,7 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
             <h2 ref={headingRef} tabIndex={-1} className="break-all text-lg text-ink outline-none"><b>{prefix}{handle}</b> 可以使用</h2>
             <p className="flex items-start gap-2 rounded-input bg-subtle p-3 text-sm text-muted">
               <Lightbulb size={16} strokeWidth={1.5} aria-hidden="true" className="mt-0.5 shrink-0" />
-              <span>完成註冊後，這個網址就是你的公開頁，可以放在 IG 自我介紹或直接傳給品牌。</span>
+              <span>完成註冊後，這個網址就是你的公開頁，可以放在社群自我介紹或直接傳給品牌。</span>
             </p>
           </div>
         ) : (
@@ -179,33 +187,10 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
           </Field>
         )}
 
-        {step === "ig" && (
+        {step === "platforms" && (
           <>
-            <p className="text-sm text-muted">填好後點下面的連結，確認開到的是你的帳號。送出後要把驗證碼放到這個帳號的自我介紹，我們審核時會打開它核對。</p>
-            <Field label="IG 帳號" mark="required" error={fe.igUsername}>
-              {(c) => (
-                <input
-                  {...c} value={ig} placeholder="@your.ig" autoComplete="off" autoCapitalize="none" spellCheck={false} className={input}
-                  onChange={(e) => { setIg(e.target.value); setLocal({}); }}
-                />
-              )}
-            </Field>
-            {igName && (
-              <a
-                href={`https://www.instagram.com/${igName}/`} target="_blank" rel="noopener noreferrer"
-                className="flex min-h-14 items-center gap-3 rounded-input border border-line-strong bg-subtle px-3 py-2 text-ink transition-colors duration-150 hover:border-ink"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-input bg-surface"><InstagramIcon size={22} /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold">@{igName}</span>
-                  <span className="block text-xs text-muted">點一下在 Instagram 開啟，確認是你的帳號<span className="sr-only">（另開新分頁）</span></span>
-                </span>
-                <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" className="shrink-0 text-muted" />
-              </a>
-            )}
-            <Field label="IG 粉絲數" mark="required" error={fe.followerCount}>
-              {(c) => <input {...c} value={followers} inputMode="numeric" placeholder="例如 1700" className={input} onChange={(e) => { setFollowers(e.target.value); setLocal({}); }} />}
-            </Field>
+            <p className="text-sm text-muted">至少選一個。填好帳號後點下面的連結，確認開到的是你的帳號。送出後要把驗證碼放到其中一個帳號的自我介紹，我們審核時會打開它核對。</p>
+            <PlatformFields value={platforms} onChange={(v) => { setPlatforms(v); setLocal({}); }} errors={fe} />
           </>
         )}
 
@@ -224,31 +209,39 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
         )}
 
         {step === "rates" && (
-          <fieldset className="space-y-3">
+          <fieldset className="space-y-5">
             <legend className="text-sm text-muted">勾選你願意接的合作形式並填價格，至少一種。報價會公開顯示在你的頁面，之後隨時可以改。</legend>
-            {COLLAB_TYPES.map((t) => {
-              const on = offered.includes(t);
-              return (
-                <div key={t} className={`rounded-input border p-3 transition-colors duration-150 ${on ? "border-ink bg-subtle" : "border-line-strong"}`}>
-                  <label className="flex min-h-11 cursor-pointer items-center gap-3 font-bold text-ink">
-                    <input type="checkbox" checked={on} onChange={() => toggleType(t)} className="h-5 w-5 shrink-0 accent-primary" />
-                    {t}
-                  </label>
-                  {on && (
-                    <div className="mt-2 pl-8">
-                      <Field label="價格（NT$）" mark="required" error={fe[`price:${t}`]} hint={t === "產品互惠" ? "只收產品、不收費用可以填 0" : undefined}>
-                        {(c) => (
-                          <input
-                            {...c} value={prices[t] ?? ""} inputMode="numeric" placeholder="例如 4500" className={input}
-                            onChange={(e) => { setPrices((p) => ({ ...p, [t]: e.target.value })); setLocal({}); }}
-                          />
-                        )}
-                      </Field>
+            {[...PLATFORMS.filter((p) => platforms.some((x) => x.platform === p.id)).map((p) => p.id), null].map((pid) => (
+              <div key={pid ?? "any"} className="space-y-2">
+                <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
+                  {pid ? <><PlatformIcon platform={pid} size={18} />{PLATFORMS.find((p) => p.id === pid)!.label.zh}</> : "不分平台"}
+                </h3>
+                {RATE_ITEMS.filter((r) => r.platform === pid).map((r) => {
+                  const t = r.type;
+                  const on = offered.includes(t);
+                  return (
+                    <div key={t} className={`rounded-input border p-3 transition-colors duration-150 ${on ? "border-ink bg-subtle" : "border-line-strong"}`}>
+                      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-ink">
+                        <input type="checkbox" checked={on} onChange={() => toggleType(t)} className="h-5 w-5 shrink-0 accent-primary" />
+                        <span><span className="font-bold">{r.label}</span>{r.hint && r.platform && <span className="block text-xs text-muted">{r.hint}</span>}</span>
+                      </label>
+                      {on && (
+                        <div className="mt-2 pl-8">
+                          <Field label="價格（NT$）" mark="required" error={fe[`price:${t}`]} hint={r.platform === null ? r.hint : undefined}>
+                            {(c) => (
+                              <input
+                                {...c} value={prices[t] ?? ""} inputMode="numeric" placeholder="例如 4500" className={input}
+                                onChange={(e) => { setPrices((p) => ({ ...p, [t]: e.target.value })); setLocal({}); }}
+                              />
+                            )}
+                          </Field>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              );
-            })}
+                  );
+                })}
+              </div>
+            ))}
             <ErrorText message={fe.rates} />
           </fieldset>
         )}

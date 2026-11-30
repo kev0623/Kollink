@@ -11,21 +11,25 @@ import { brandLogoUrl } from "@/lib/brand-logo";
 import { formatDateTw } from "@/lib/briefs/dates";
 import { NO_REVIEW_STATS, statsSummary, type PublicReview, type ReviewStats } from "@/lib/reviews/view";
 import { Stars } from "@/components/reviews/Stars";
+import { platformDef } from "@/lib/platforms";
+import { PlatformIcon } from "@/components/ui/PlatformIcon";
+import type { ProfilePlatform } from "@/lib/creators/public-profile";
 
 /** favorite：品牌是否已收藏；只有品牌瀏覽時才有意義（其他身分不顯示 ♡）。 */
 type Props = {
   creator: PublicCreator; portfolio: PortfolioItem[]; rates: Rate[]; viewer: ViewerKind; favorite?: boolean;
+  platforms?: ProfilePlatform[];
   /** 評分統計與品牌寫的評價（已公開的）；hasMoreReviews＝還有更舊的沒列出來 */
   stats?: ReviewStats; reviews?: PublicReview[]; hasMoreReviews?: boolean;
 };
 
-export function ProfileView({ creator: c, portfolio, rates, viewer, favorite, stats = NO_REVIEW_STATS, reviews = [], hasMoreReviews }: Props) {
+export function ProfileView({ creator: c, portfolio, rates, platforms = [], viewer, favorite, stats = NO_REVIEW_STATS, reviews = [], hasMoreReviews }: Props) {
   return (
     <div className="pt-2 md:pt-6">
       {c.isSelf && c.status !== "approved" && <SelfPreviewBanner status={c.status} />}
       <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-6">
         <div className="space-y-4 md:space-y-6">
-          <HeaderCard c={c} stats={stats} favorite={viewer === "brand" ? (favorite ?? false) : undefined} />
+          <HeaderCard c={c} stats={stats} platforms={platforms} favorite={viewer === "brand" ? (favorite ?? false) : undefined} />
           <StatsCard c={c} />
           {c.styleTags.length > 0 && (
             <Section title="風格"><Chips label="風格標籤" items={c.styleTags} /></Section>
@@ -80,7 +84,7 @@ function Chips({ label, items, dark }: { label: string; items: string[]; dark?: 
   );
 }
 
-function HeaderCard({ c, stats, favorite }: { c: PublicCreator; stats: ReviewStats; favorite?: boolean }) {
+function HeaderCard({ c, stats, platforms, favorite }: { c: PublicCreator; stats: ReviewStats; platforms: ProfilePlatform[]; favorite?: boolean }) {
   const avatar = creatorMediaUrl(c.avatarPath);
   return (
     <section className="relative overflow-hidden rounded-card border border-line bg-surface">
@@ -105,6 +109,7 @@ function HeaderCard({ c, stats, favorite }: { c: PublicCreator; stats: ReviewSta
           <span>@{c.handle}</span>
           {c.region && <span className="inline-flex items-center gap-1"><MapPin size={14} strokeWidth={1.5} aria-hidden="true" />{c.region}</span>}
         </p>
+        {platforms.length > 0 && <PlatformList platforms={platforms} />}
         {c.categories.length > 0 && <div className="mt-4"><Chips label="內容領域" items={c.categories} dark /></div>}
         <p className={`mt-4 flex items-center gap-1 text-sm ${stats.avg === null ? "text-muted" : "font-semibold text-ink"}`}>
           <Star size={14} strokeWidth={1.5} aria-hidden="true" className={stats.avg === null ? "" : "fill-current text-primary"} />
@@ -159,15 +164,43 @@ function ReviewsSection({ stats, reviews, hasMore }: { stats: ReviewStats; revie
   );
 }
 
+/** 經營的平台。登入後每個平台是一個連結，附粉絲數；訪客只看到平台名稱。 */
+function PlatformList({ platforms }: { platforms: ProfilePlatform[] }) {
+  return (
+    <ul aria-label="經營的平台" className="mt-4 flex flex-wrap gap-2">
+      {platforms.map((p) => {
+        const def = platformDef(p.platform);
+        const body = (
+          <>
+            <PlatformIcon platform={p.platform} size={16} />
+            <span className="font-bold">{def.label.zh}</span>
+            {p.followerCount !== null && <span className="tabular-nums text-muted">{formatNumber(p.followerCount)}</span>}
+          </>
+        );
+        const cls = "inline-flex min-h-11 items-center gap-1.5 rounded-btn border border-line-strong px-3.5 text-sm text-ink";
+        return (
+          <li key={p.platform}>
+            {p.username ? (
+              <a href={def.url(p.username)} target="_blank" rel="noopener noreferrer" className={`${cls} transition-colors duration-150 hover:border-ink`}>
+                {body}<span className="sr-only">（@{p.username}，另開新分頁）</span>
+              </a>
+            ) : <span className={cls}>{body}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function StatsCard({ c }: { c: PublicCreator }) {
   return (
     <section className="border-t border-line pt-5 md:pt-6" aria-label="數據">
       <dl className="grid grid-cols-3 gap-2 text-center">
         {c.followerCount !== null ? (
-          <Stat label="IG 粉絲" value={formatNumber(c.followerCount)} />
+          <Stat label="總粉絲" value={formatNumber(c.followerCount)} />
         ) : (
           <div>
-            <dt className="text-xs text-muted">IG 粉絲</dt>
+            <dt className="text-xs text-muted">總粉絲</dt>
             <dd className="mt-1">
               <Link
                 href={`/login?next=${encodeURIComponent(`/c/${c.handle}`)}`}

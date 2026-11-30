@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { loadIsFavorite, loadPortfolio, loadPublicCreator, loadRates } from "@/lib/creators/public-profile";
+import { loadIsFavorite, loadPortfolio, loadPublicCreator, loadRates, loadPlatforms } from "@/lib/creators/public-profile";
 import { profileMetadata } from "@/lib/creators/metadata";
 import { viewerKindOf } from "@/lib/creators/view";
 import { loadCreatorReviews, loadReviewStats } from "@/lib/reviews/load";
@@ -32,16 +32,16 @@ async function Profile({ params }: Props) {
   // 不存在或未審核（且不是本人）一律 404，不透露任何資料
   if (!creator) notFound();
   const me = await getCurrentUser();
-  const [portfolio, stats, reviews, rates] = await Promise.all([
+  const [portfolio, stats, reviews, rates, platforms] = await Promise.all([
     loadPortfolio(creator.userId, me !== null), loadReviewStats(creator.userId), loadCreatorReviews(creator.userId),
-    loadRates(creator.userId, creator.collabTypes),
+    loadRates(creator.userId, creator.collabTypes), loadPlatforms(creator.userId),
   ]);
   const viewer = viewerKindOf(me?.profile?.role);
   // 收藏狀態只有品牌需要（RLS 也只讓品牌讀得到自己的收藏）
   const favorite = viewer === "brand" ? await loadIsFavorite(creator.userId) : undefined;
   return (
     <ProfileView
-      creator={creator} portfolio={portfolio} rates={rates} viewer={viewer} favorite={favorite}
+      creator={creator} portfolio={portfolio} rates={rates} platforms={platforms} viewer={viewer} favorite={favorite}
       stats={stats} reviews={reviews.items} hasMoreReviews={reviews.hasMore}
     />
   );

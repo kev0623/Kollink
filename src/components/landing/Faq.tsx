@@ -10,7 +10,7 @@ const ITEMS: { q: L; a: L }[] = [
   },
   {
     q: { zh: "創作者是怎麼審核的？", en: "How are creators reviewed?" },
-    a: { zh: "創作者註冊後，要在 IG 自我介紹放上平台給的驗證碼，由平台人工確認帳號是本人的，通過後才會出現在列表上。", en: "After signing up, a creator adds a code we give them to their Instagram bio. Our team checks the account is theirs before they appear in the list." },
+    a: { zh: "創作者註冊後，要在 IG、YouTube 等平台的自我介紹放上平台給的驗證碼，由平台人工確認帳號是本人的，通過後才會出現在列表上。", en: "After signing up, a creator adds a code we give them to the bio of their Instagram, YouTube or other account. Our team checks the account is theirs before they appear in the list." },
   },
   {
     q: { zh: "品牌付的錢什麼時候會到創作者手上？", en: "When does the creator get paid?" },

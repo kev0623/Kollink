@@ -8,23 +8,24 @@ import { LeaveDialog } from "@/components/forms/LeaveDialog";
 import { ErrorText } from "@/components/ui/ErrorText";
 import { btn, cardPad, input } from "@/components/ui/styles";
 import { REGIONS } from "@/lib/options";
+import { PlatformFields } from "@/components/forms/PlatformFields";
+import type { PlatformEntry } from "@/lib/platforms";
 import type { FormState } from "@/lib/auth/account-errors";
 import { updateCreatorAction } from "./actions";
 
 type Props = {
-  displayName: string; handle: string; igUsername: string; followerCount: number;
+  displayName: string; handle: string; platforms: PlatformEntry[];
   region: string | null; categories: string[]; handleEditable: boolean;
 };
 
-type Values = { displayName: string; handle: string; igUsername: string; followerCount: string; region: string; categories: string[] };
+type Values = { displayName: string; handle: string; platforms: PlatformEntry[]; region: string; categories: string[] };
 
 const snapshot = (v: Values) => JSON.stringify({ ...v, categories: [...v.categories].sort() });
 
 export function CreatorSettingsForm(p: Props) {
   // 受控欄位：伺服器回錯誤時不會被重設；「尚未儲存」也由這裡算
   const [values, setValues] = useState<Values>(() => ({
-    displayName: p.displayName, handle: p.handle, igUsername: p.igUsername,
-    followerCount: String(p.followerCount), region: p.region ?? "", categories: p.categories,
+    displayName: p.displayName, handle: p.handle, platforms: p.platforms, region: p.region ?? "", categories: p.categories,
   }));
   const [saved, setSaved] = useState(() => snapshot(values));
   const [showSaved, setShowSaved] = useState(false);
@@ -40,7 +41,7 @@ export function CreatorSettingsForm(p: Props) {
   const dirty = snapshot(values) !== saved;
   const leaveGuard = useUnsavedChanges(dirty);
   const fe = state.fieldErrors ?? {};
-  const bind = (k: Exclude<keyof Values, "categories">) => ({
+  const bind = (k: "displayName" | "handle" | "region") => ({
     value: values[k],
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
       setValues((v) => ({ ...v, [k]: e.target.value }));
@@ -65,12 +66,14 @@ export function CreatorSettingsForm(p: Props) {
             </div>
           )}
         </Field>
-        <Field label="IG 帳號" error={fe.igUsername} hint="更換 IG 帳號後需要重新審核">
-          {(c) => <input {...c} name="igUsername" {...bind("igUsername")} className={input} />}
-        </Field>
-        <Field label="IG 粉絲數" error={fe.followerCount} hint="自填，品牌可在合作前自行確認">
-          {(c) => <input {...c} name="followerCount" inputMode="numeric" {...bind("followerCount")} className={input} />}
-        </Field>
+        <div className="space-y-2">
+          <p className="text-sm font-bold text-ink">經營的平台</p>
+          <p className="text-xs text-muted">粉絲數自填，品牌可在合作前自行確認。審核通過後新增平台或更換帳號，需要重新審核。</p>
+          <PlatformFields
+            value={values.platforms} errors={fe}
+            onChange={(platforms) => { setValues((v) => ({ ...v, platforms })); setShowSaved(false); }}
+          />
+        </div>
         <Field label="地區" error={fe.region}>
           {(c) => (
             <select {...c} name="region" {...bind("region")} className={input}>

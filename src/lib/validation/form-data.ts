@@ -1,4 +1,5 @@
-import { cleanText, normalizeIgUsername, type BrandInput, type CreatorInput } from "./onboarding";
+import { parsePlatformsForm } from "@/lib/platforms";
+import { cleanText, type BrandInput, type CreatorInput } from "./onboarding";
 import { splitTags, type PortfolioItemInput, type PublicProfileInput, type RateInput } from "./creator-profile";
 
 function str(fd: FormData, key: string): string {
@@ -15,8 +16,7 @@ export function parseCreatorForm(fd: FormData): CreatorInput {
   return {
     displayName: cleanText(str(fd, "displayName")),
     handle: cleanText(str(fd, "handle")),
-    igUsername: normalizeIgUsername(str(fd, "igUsername")),
-    followerCount: cleanText(str(fd, "followerCount")),
+    platforms: parsePlatformsForm(fd),
     region: cleanText(str(fd, "region")),
     categories: fd.getAll("categories").filter((v): v is string => typeof v === "string").map(cleanText),
   };

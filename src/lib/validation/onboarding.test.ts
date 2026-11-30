@@ -5,8 +5,8 @@ import {
 } from "./onboarding";
 
 const okCreator: CreatorInput = {
-  displayName: "小美", handle: "mei.daily", igUsername: "mei.daily",
-  followerCount: "12000", region: "台北市", categories: ["美妝", "穿搭"],
+  displayName: "小美", handle: "mei.daily",
+  platforms: [{ platform: "instagram", username: "mei.daily", followers: "12000" }], region: "台北市", categories: ["美妝", "穿搭"],
 };
 
 describe("cleanText / IG / handle", () => {
@@ -89,16 +89,18 @@ describe("validateCreatorInput", () => {
   it.each(["ab", "Mei", "a b c", "a".repeat(31)])("handle %s 不合法", (h) => {
     expect(validateCreatorInput({ ...okCreator, handle: h })?.handle).toBeTruthy();
   });
-  it("IG 帳號格式", () => {
-    expect(validateCreatorInput({ ...okCreator, igUsername: "@mei" })).toBeNull();
-    expect(validateCreatorInput({ ...okCreator, igUsername: "mei ig" })?.igUsername).toBeTruthy();
+  const ig = (username: string, followers = "100") => ({ ...okCreator, platforms: [{ platform: "instagram" as const, username, followers }] });
+  it("平台帳號格式", () => {
+    expect(validateCreatorInput(ig("@mei"))).toBeNull();
+    expect(validateCreatorInput(ig("mei ig"))?.["platform:instagram"]).toBeTruthy();
   });
+  it("至少一個平台", () => expect(validateCreatorInput({ ...okCreator, platforms: [] })?.platforms).toBeTruthy());
   it("粉絲數上限 1 億", () => {
-    expect(validateCreatorInput({ ...okCreator, followerCount: "100000000" })?.followerCount).toBeUndefined();
-    expect(validateCreatorInput({ ...okCreator, followerCount: "100000001" })?.followerCount).toBe("粉絲數不能超過 1 億");
+    expect(validateCreatorInput(ig("mei", "100000000"))?.["followers:instagram"]).toBeUndefined();
+    expect(validateCreatorInput(ig("mei", "100000001"))?.["followers:instagram"]).toBe("粉絲數不能超過 1 億");
   });
   it.each(["", "-1", "1.5", "abc", "1234567890"])("粉絲數 %s 不合法", (n) => {
-    expect(validateCreatorInput({ ...okCreator, followerCount: n })?.followerCount).toBeTruthy();
+    expect(validateCreatorInput(ig("mei", n))?.["followers:instagram"]).toBeTruthy();
   });
   it("地區必填", () => expect(validateCreatorInput({ ...okCreator, region: "" })?.region).toBeTruthy());
   it("內容領域 1–5 個且不重複", () => {

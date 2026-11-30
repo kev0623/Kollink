@@ -22,13 +22,14 @@ describe("parseBrandForm", () => {
 });
 
 describe("parseCreatorForm", () => {
-  it("IG 去掉 @、內容領域取多個值", () => {
+  it("平台依勾選取出、內容領域取多個值", () => {
     expect(parseCreatorForm(fd([
-      ["displayName", " 小美 "], ["handle", "mei.daily"], ["igUsername", "@mei.daily"],
-      ["followerCount", " 12000 "], ["region", "台北市"], ["categories", "美妝"], ["categories", " 穿搭"],
+      ["displayName", " 小美 "], ["handle", "mei.daily"], ["platform:instagram", "@mei.daily"],
+      ["followers:instagram", "12000"], ["region", "台北市"], ["categories", "美妝"], ["categories", " 穿搭"],
     ]))).toEqual({
-      displayName: "小美", handle: "mei.daily", igUsername: "mei.daily",
-      followerCount: "12000", region: "台北市", categories: ["美妝", "穿搭"],
+      displayName: "小美", handle: "mei.daily",
+      platforms: [{ platform: "instagram", username: "@mei.daily", followers: "12000" }],
+      region: "台北市", categories: ["美妝", "穿搭"],
     });
   });
 });

@@ -313,6 +313,26 @@ isOneToOne: true
       referencedColumns: ["user_id"]
     }
                   ]
+                },"creator_platforms": {
+                  Row: {
+                    "creator_id": string,"follower_count": number,"platform": string,"username": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creator_id": string,"follower_count": number,"platform": string,"username": string
+                  }
+                  Update: {
+                    "creator_id"?: string,"follower_count"?: number,"platform"?: string,"username"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "creator_platforms_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: false
+      referencedRelation: "creator_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"creator_portfolio_items": {
                   Row: {
                     "created_at": string,"creator_id": string,"id": string,"image_path": string,"link_url": string | null,"position": number
@@ -335,14 +355,14 @@ isOneToOne: false
                   ]
                 },"creator_profiles": {
                   Row: {
-                    "audience_age": string | null,"avatar_path": string | null,"bio": string | null,"categories": (string)[],"collab_types": (string)[],"created_at": string,"engagement_rate": number | null,"follower_count": number,"handle": string,"handle_locked_at": string | null,"ig_username": string,"region": string | null,"review_note": string | null,"status": string,"style_tags": (string)[],"user_id": string
+                    "audience_age": string | null,"avatar_path": string | null,"bio": string | null,"categories": (string)[],"collab_types": (string)[],"created_at": string,"engagement_rate": number | null,"follower_count": number,"handle": string,"handle_locked_at": string | null,"ig_username": string | null,"region": string | null,"review_note": string | null,"status": string,"style_tags": (string)[],"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience_age"?: string | null,"avatar_path"?: string | null,"bio"?: string | null,"categories"?: (string)[],"collab_types"?: (string)[],"created_at"?: string,"engagement_rate"?: number | null,"follower_count"?: number,"handle": string,"handle_locked_at"?: string | null,"ig_username": string,"region"?: string | null,"review_note"?: string | null,"status"?: string,"style_tags"?: (string)[],"user_id": string
+                    "audience_age"?: string | null,"avatar_path"?: string | null,"bio"?: string | null,"categories"?: (string)[],"collab_types"?: (string)[],"created_at"?: string,"engagement_rate"?: number | null,"follower_count"?: number,"handle": string,"handle_locked_at"?: string | null,"ig_username"?: string | null,"region"?: string | null,"review_note"?: string | null,"status"?: string,"style_tags"?: (string)[],"user_id": string
                   }
                   Update: {
-                    "audience_age"?: string | null,"avatar_path"?: string | null,"bio"?: string | null,"categories"?: (string)[],"collab_types"?: (string)[],"created_at"?: string,"engagement_rate"?: number | null,"follower_count"?: number,"handle"?: string,"handle_locked_at"?: string | null,"ig_username"?: string,"region"?: string | null,"review_note"?: string | null,"status"?: string,"style_tags"?: (string)[],"user_id"?: string
+                    "audience_age"?: string | null,"avatar_path"?: string | null,"bio"?: string | null,"categories"?: (string)[],"collab_types"?: (string)[],"created_at"?: string,"engagement_rate"?: number | null,"follower_count"?: number,"handle"?: string,"handle_locked_at"?: string | null,"ig_username"?: string | null,"region"?: string | null,"review_note"?: string | null,"status"?: string,"style_tags"?: (string)[],"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -546,6 +566,11 @@ isOneToOne: false
               "amount_twd": number,"brand_name": string,"created_at": string,"creator_handle": string,"creator_name": string,"id": string,"paid": boolean,"refund_pending": boolean,"status": string,"test_paid": boolean,"title": string,"total_count": number,"updated_at": string
             }[]
                            },
+"admin_list_creator_platforms":
+{ Args: { "p_creator_ids": (string)[] }; Returns: {
+              "creator_id": string,"follower_count": number,"platform": string,"username": string
+            }[]
+                           },
 "admin_list_creators":
 { Args: { "p_limit": number,"p_offset": number,"p_query": string,"p_status": string }; Returns: {
               "categories": (string)[],"created_at": string,"display_name": string,"follower_count": number,"handle": string,"ig_username": string,"region": string,"review_note": string,"status": string,"total_count": number,"user_id": string,"verification_code": string
@@ -655,6 +680,9 @@ isOneToOne: false
 "check_media_path":
 { Args: { "p_field": string,"p_kind": string,"p_path": string,"p_uid": string }; Returns: string
                            },
+"check_platforms":
+{ Args: { "p_platforms": Json }; Returns: Json
+                           },
 "check_text_list":
 { Args: { "p": (string)[],"p_field": string,"p_max_count": number,"p_max_len": number }; Returns: (string)[]
                            },
@@ -675,6 +703,9 @@ isOneToOne: false
                            },
 "create_creator_account":
 { Args: { "p_categories": (string)[],"p_display_name": string,"p_follower_count": number,"p_handle": string,"p_ig_username": string,"p_region": string }; Returns: string
+                           },
+"create_creator_with_platforms":
+{ Args: { "p_categories": (string)[],"p_display_name": string,"p_handle": string,"p_platforms": Json,"p_rates": Json,"p_region": string }; Returns: string
                            },
 "create_creator_with_rates":
 { Args: { "p_categories": (string)[],"p_display_name": string,"p_follower_count": number,"p_handle": string,"p_ig_username": string,"p_rates": Json,"p_region": string }; Returns: string
@@ -776,6 +807,11 @@ isOneToOne: false
               "action": string,"actor_kind": string,"actor_name": string,"created_at": string,"from_status": string,"id": number,"note": string,"to_status": string
             }[]
                            },
+"list_creator_platforms":
+{ Args: { "p_creator_id": string }; Returns: {
+              "follower_count": number,"platform": string,"username": string
+            }[]
+                           },
 "list_creator_rates":
 { Args: { "p_creator_id": string }; Returns: {
               "collab_type": string,"price_twd": number
@@ -807,8 +843,8 @@ isOneToOne: false
             }[]
                            },
 "list_public_creators":
-{ Args: { "p_category"?: string,"p_keyword"?: string,"p_limit"?: number,"p_offset"?: number,"p_region"?: string,"p_sort"?: string }; Returns: {
-              "avatar_path": string,"avg_rating": number,"categories": (string)[],"cover_path": string,"display_name": string,"engagement_rate": number,"follower_count": number,"handle": string,"min_price": number,"region": string,"review_count": number,"total_count": number
+{ Args: { "p_category"?: string,"p_keyword"?: string,"p_limit"?: number,"p_offset"?: number,"p_platform"?: string,"p_region"?: string,"p_sort"?: string }; Returns: {
+              "avatar_path": string,"avg_rating": number,"categories": (string)[],"cover_path": string,"display_name": string,"engagement_rate": number,"follower_count": number,"handle": string,"min_price": number,"platforms": (string)[],"region": string,"review_count": number,"total_count": number
             }[]
                            },
 "mark_conversation_read":
@@ -923,8 +959,14 @@ isOneToOne: false
 "update_creator_public_profile":
 { Args: { "p_audience_age": string,"p_avatar_path": string,"p_bio": string,"p_collab_types": (string)[],"p_engagement_rate": number,"p_style_tags": (string)[] }; Returns: undefined
                            },
+"update_creator_with_platforms":
+{ Args: { "p_categories": (string)[],"p_display_name": string,"p_handle": string,"p_platforms": Json,"p_region": string }; Returns: string
+                           },
 "withdraw_application":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"write_creator_platforms":
+{ Args: { "p_platforms": Json,"p_uid": string }; Returns: undefined
                            }
           }
           Enums: {

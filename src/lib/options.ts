@@ -14,5 +14,5 @@ export const REGIONS = [
 ] as const;
 
 // 想接的合作、受眾年齡：白名單只在 UI 端強制（資料庫只檢查數量與長度）
-export const COLLAB_TYPES = ["IG 貼文", "Reels", "限時動態", "產品互惠"] as const;
+export const COLLAB_TYPES = ["IG 貼文", "Reels", "限時動態", "YouTube 影片", "YouTube 置入", "Shorts", "Threads 貼文", "抖音短影音", "產品互惠"] as const;
 export const AUDIENCE_AGES = ["13-17", "18-24", "25-34", "35-44", "45+"] as const;
