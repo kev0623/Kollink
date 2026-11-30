@@ -77,8 +77,10 @@ export async function updateRatesAction(_prev: FormState, fd: FormData): Promise
   const values: FormValues = Object.fromEntries(
     profile.collabTypes.map((t) => [`price:${t}`, rates.find((r) => r.collabType === t)?.price ?? ""]),
   );
-  const fieldErrors = validateRates(rates);
-  if (fieldErrors) return { fieldErrors, values };
+  const fieldErrors: Record<string, string> = { ...validateRates(rates) };
+  // 至少一種報價（資料庫 set_creator_rates 也會擋）
+  if (rates.length === 0) fieldErrors.rates = "至少要填一種報價";
+  if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_creator_rates", {

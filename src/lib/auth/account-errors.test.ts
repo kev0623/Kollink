@@ -74,3 +74,10 @@ describe("mapAccountError", () => {
     }
   });
 });
+
+describe("至少一種報價", () => {
+  it("rates required 對應到想接的合作", () => {
+    const r = mapAccountError({ code: "22023", message: "rates required" });
+    expect(r.kind === "state" && r.state.fieldErrors?.collabTypes).toContain("至少要保留一種");
+  });
+});

@@ -44,7 +44,7 @@ export function RatesForm({ collabTypes, savedCollabTypes, initial }: {
             <h3 className="text-lg font-bold text-ink">報價</h3>
             <UnsavedBadge show={dirty} />
           </div>
-          <p className="mt-1 text-sm text-muted">只有登入的品牌看得到。留空代表不提供這個合作形式的報價。</p>
+          <p className="mt-1 text-sm text-muted">只有登入的品牌看得到。留空代表不提供這個合作形式的報價，但至少要填一種。</p>
         </div>
         {collabTypes.length === 0 ? (
           <p className="text-sm text-muted">先在上方勾選想接的合作形式。</p>

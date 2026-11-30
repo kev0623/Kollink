@@ -59,6 +59,9 @@ export function mapAccountError(error: { code?: string; message?: string; detail
   if (error.code === "42501" && message === "not a creator") {
     return { kind: "state", state: { formError: "這個帳號不是創作者，無法執行此操作" } };
   }
+  if (error.code === "22023" && message === "rates required") {
+    return { kind: "state", state: { fieldErrors: { collabTypes: "至少要保留一種有報價的合作形式。要取消這一種，請先在下方報價填好另一種並儲存。" } } };
+  }
   if (error.code === "22023" && message === "text too long") {
     return { kind: "state", state: { formError: "內容太長，請縮短後再送出" } };
   }
