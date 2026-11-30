@@ -50,7 +50,7 @@ async function Section({ params }: Props) {
   if (!data) notFound();
   const c = data.collab;
   const now = nowMs();
-  // 管理員也是這個合作案的參與者：只能用參與者身分（資料庫也會擋），這裡不顯示管理員動作
+  // 管理員也是這個合作案的參與者時仍可用管理員身分處理（20261208000100_admin_full_access.sql），只提醒一下
   const participant = c.side !== "admin";
   const [{ items: payments }, record] = await Promise.all([
     loadAdminPayments("all", 1, id),
@@ -60,7 +60,7 @@ async function Section({ params }: Props) {
   const summary = summarizePayments(data.payments, now);
   const actions = adminCollabActions(c.status);
   let payout: PayoutPanel | null = null;
-  if (!participant && actions.payout) {
+  if (actions.payout) {
     // 與 admin_mark_payout 的檢查相同：需退款的款項不算測試付款
     const testPaid = payments.some((p) => p.status === "paid" && p.env === "stage" && !p.refundRequired);
     const refundPending = payments.some((p) => p.refundRequired);
@@ -72,7 +72,7 @@ async function Section({ params }: Props) {
       changedRecently: accountChangedRecently(account?.updatedAt ?? null, now),
     };
   }
-  // 等待付款或已取消（取消後才到的款項）可補登，與 adminCollabActions 一致；參與者管理員不顯示
+  // 等待付款或已取消（取消後才到的款項）可補登，與 adminCollabActions 一致
   const lost = actions.lostPayment
     ? lostPaymentCandidates(payments).map((p) => ({ merchantTradeNo: p.merchantTradeNo, amount: p.amount }))
     : [];
@@ -84,14 +84,11 @@ async function Section({ params }: Props) {
         <span>{c.creatorHandle ? "・" : ""}{c.brandName}</span>
       </p>
       <Stepper status={c.status} />
-      {participant ? (
-        <Notice tone="info">你是這個合作案的參與者，不能用管理員身分處理。請另一位管理員處理。</Notice>
-      ) : (
-        <AdminCollabPanel
-          collabId={c.id} status={c.status} amount={c.amount} actions={actions} lost={lost} payout={payout}
-          paid={payments.some((p) => p.status === "paid" && !p.refundRequired && !p.refundedAt)}
-        />
-      )}
+      {participant && <Notice tone="info">你也是這個合作案的參與者。下面的管理員動作照樣可以用，都會記錄在稽核紀錄裡。</Notice>}
+      <AdminCollabPanel
+        collabId={c.id} status={c.status} amount={c.amount} actions={actions} lost={lost} payout={payout}
+        paid={payments.some((p) => p.status === "paid" && !p.refundRequired && !p.refundedAt)}
+      />
       {record && (
         <section className="rounded-card border border-line bg-surface p-5 text-sm md:p-8">
           <h2 className="text-lg font-bold text-ink">撥款紀錄</h2>
@@ -103,9 +100,9 @@ async function Section({ params }: Props) {
       )}
       <section aria-labelledby="payments-title" className="space-y-2">
         <h2 id="payments-title" className="text-lg font-bold text-ink">付款單</h2>
-        <PaymentRows items={payments} withCollab={false} empty="還沒有付款單" participant={participant} />
+        <PaymentRows items={payments} withCollab={false} empty="還沒有付款單" />
       </section>
-      {reviews && <AdminReviews reviews={reviews} nowMs={now} participant={participant} />}
+      {reviews && <AdminReviews reviews={reviews} nowMs={now} participant={false} />}
       <SubmissionList submissions={data.submissions} />
       <EventList events={data.events} chatHref={null} fromApplication={c.briefId !== null} />
     </div>

@@ -169,11 +169,11 @@ select is(
      from public.admin_list_payments('paid', 50, 0, '00000000-0000-0000-0000-000000000ac2')),
   'paid,stage,2411270000000001,綠界後台確認 11/27 成功', '記下環境、交易編號、說明');
 
--- 管理員是品牌的合作案：以參與者身分，不能用管理員權限
+-- 管理員是品牌的合作案：管理員有最高權限，照樣可以處理
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000a28","role":"authenticated","aal":"aal2"}', true);
-select throws_ok(
-  $$select public.admin_record_offline_payment('00000000-0000-0000-0000-000000000ac7', '自己付')$$,
-  '42501', 'admin is participant', '管理員不能標記自己品牌的合作案');
+select is(
+  public.admin_record_offline_payment('00000000-0000-0000-0000-000000000ac7', '自己付'),
+  'paid', '管理員可以標記自己品牌的合作案已付款');
 
 -- ===== 4. 撥款 =====
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000a29","role":"authenticated","aal":"aal2"}', true);
