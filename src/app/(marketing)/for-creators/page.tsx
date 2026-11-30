@@ -49,7 +49,7 @@ export default function ForCreatorsPage() {
         body={{ zh: "註冊免費，審核由平台人工處理。", en: "Signing up is free, and a person on our team reviews each application." }}
         points={[
           { zh: "用 Email、Google 或 LINE 註冊，填經營的平台（IG、YouTube、Threads、抖音）與基本資料", en: "Sign up with email, Google or LINE, and add your accounts (Instagram, YouTube, Threads, TikTok) and basics" },
-          { zh: "把平台給的驗證碼放進任一個帳號的自我介紹，證明帳號是你的", en: "Put the code we give you in the bio of one of your accounts to prove it is yours" },
+          { zh: "（選填）把驗證碼放進任一個帳號的自我介紹，取得「已驗證」標章", en: "(Optional) Put the code we give you in one of your bios to get a Verified badge" },
           { zh: "通過審核後就能報名招募、接受邀請", en: "Once approved, you can apply to briefs and accept invitations" },
         ]}
       />

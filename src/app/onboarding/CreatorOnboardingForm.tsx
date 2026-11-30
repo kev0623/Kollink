@@ -189,7 +189,7 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
 
         {step === "platforms" && (
           <>
-            <p className="text-sm text-muted">至少選一個。填好帳號後點下面的連結，確認開到的是你的帳號。送出後要把驗證碼放到其中一個帳號的自我介紹，我們審核時會打開它核對。</p>
+            <p className="text-sm text-muted">至少選一個。填好帳號後點下面的連結，確認開到的是你的帳號。我們審核時會打開它看看。</p>
             <PlatformFields value={platforms} onChange={(v) => { setPlatforms(v); setLocal({}); }} errors={fe} />
           </>
         )}

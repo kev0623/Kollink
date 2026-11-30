@@ -62,7 +62,7 @@ export async function loadRates(creatorId: string, collabTypes: string[]): Promi
   );
 }
 
-export type ProfilePlatform = { platform: PlatformId; username: string | null; followerCount: number | null };
+export type ProfilePlatform = { platform: PlatformId; username: string | null; followerCount: number | null; verified: boolean };
 
 /** 經營的平台：平台名稱公開；帳號與粉絲數登入後才有（訪客是 null，由資料庫決定）。 */
 export async function loadPlatforms(creatorId: string): Promise<ProfilePlatform[]> {
@@ -70,7 +70,7 @@ export async function loadPlatforms(creatorId: string): Promise<ProfilePlatform[
   const { data, error } = await supabase.rpc("list_creator_platforms", { p_creator_id: creatorId });
   if (error) throw error;
   return (data ?? []).flatMap((r) => isPlatformId(r.platform)
-    ? [{ platform: r.platform, username: r.username, followerCount: r.follower_count }] : []);
+    ? [{ platform: r.platform, username: r.username, followerCount: r.follower_count, verified: r.verified }] : []);
 }
 
 /** 目前的品牌有沒有收藏這位創作者。RLS 只讓品牌看到自己的收藏；不是品牌時永遠是 false。會讀 cookies。 */

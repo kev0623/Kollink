@@ -79,6 +79,7 @@ export type DirectoryRow = {
   review_count: number | null;
   min_price?: number | null;
   platforms?: string[] | null;
+  verified?: boolean | null;
   total_count: number | string | null;
 };
 
@@ -98,6 +99,8 @@ export type DirectoryCreator = {
   minPrice: number | null;
   /** 經營的平台（公開資訊） */
   platforms: PlatformId[];
+  /** 至少一個平台已驗證（自我介紹驗證碼或官方授權） */
+  verified: boolean;
 };
 
 function num(v: number | string | null): number | null {
@@ -124,6 +127,7 @@ export function toDirectory(rows: DirectoryRow[]): { items: DirectoryCreator[]; 
       reviewCount,
       minPrice: r.min_price ?? null,
       platforms: (r.platforms ?? []).filter(isPlatformId),
+      verified: r.verified === true,
     });
   }
   return { items, total: num(rows[0]?.total_count ?? null) ?? 0 };

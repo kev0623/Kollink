@@ -315,14 +315,14 @@ isOneToOne: true
                   ]
                 },"creator_platforms": {
                   Row: {
-                    "creator_id": string,"follower_count": number,"platform": string,"username": string
+                    "creator_id": string,"follower_count": number,"platform": string,"username": string,"verified_at": string | null,"verified_via": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "creator_id": string,"follower_count": number,"platform": string,"username": string
+                    "creator_id": string,"follower_count": number,"platform": string,"username": string,"verified_at"?: string | null,"verified_via"?: string | null
                   }
                   Update: {
-                    "creator_id"?: string,"follower_count"?: number,"platform"?: string,"username"?: string
+                    "creator_id"?: string,"follower_count"?: number,"platform"?: string,"username"?: string,"verified_at"?: string | null,"verified_via"?: string | null
                   }
                   Relationships: [
                     {
@@ -568,7 +568,7 @@ isOneToOne: false
                            },
 "admin_list_creator_platforms":
 { Args: { "p_creator_ids": (string)[] }; Returns: {
-              "creator_id": string,"follower_count": number,"platform": string,"username": string
+              "creator_id": string,"follower_count": number,"platform": string,"username": string,"verified_via": string
             }[]
                            },
 "admin_list_creators":
@@ -626,6 +626,9 @@ isOneToOne: false
                            },
 "admin_record_offline_payment":
 { Args: { "p_collab_id": string,"p_note": string }; Returns: string
+                           },
+"admin_set_platform_verified":
+{ Args: { "p_creator_id": string,"p_platform": string,"p_verified": boolean }; Returns: undefined
                            },
 "admin_set_review_hidden":
 { Args: { "p_hidden": boolean,"p_reason": string,"p_review_id": string }; Returns: boolean
@@ -809,7 +812,7 @@ isOneToOne: false
                            },
 "list_creator_platforms":
 { Args: { "p_creator_id": string }; Returns: {
-              "follower_count": number,"platform": string,"username": string
+              "follower_count": number,"platform": string,"username": string,"verified": boolean
             }[]
                            },
 "list_creator_rates":
@@ -844,7 +847,7 @@ isOneToOne: false
                            },
 "list_public_creators":
 { Args: { "p_category"?: string,"p_keyword"?: string,"p_limit"?: number,"p_offset"?: number,"p_platform"?: string,"p_region"?: string,"p_sort"?: string }; Returns: {
-              "avatar_path": string,"avg_rating": number,"categories": (string)[],"cover_path": string,"display_name": string,"engagement_rate": number,"follower_count": number,"handle": string,"min_price": number,"platforms": (string)[],"region": string,"review_count": number,"total_count": number
+              "avatar_path": string,"avg_rating": number,"categories": (string)[],"cover_path": string,"display_name": string,"engagement_rate": number,"follower_count": number,"handle": string,"min_price": number,"platforms": (string)[],"region": string,"review_count": number,"total_count": number,"verified": boolean
             }[]
                            },
 "mark_conversation_read":
@@ -961,6 +964,9 @@ isOneToOne: false
                            },
 "update_creator_with_platforms":
 { Args: { "p_categories": (string)[],"p_display_name": string,"p_handle": string,"p_platforms": Json,"p_region": string }; Returns: string
+                           },
+"verify_youtube_channel":
+{ Args: { "p_creator_id": string,"p_follower_count": number,"p_username": string }; Returns: undefined
                            },
 "withdraw_application":
 { Args: { "p_id": string }; Returns: undefined

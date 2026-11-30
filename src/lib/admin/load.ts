@@ -35,7 +35,10 @@ export async function loadCreators(status: CreatorFilter, q: string, page: numbe
     if (e2) throw e2;
     for (const p of pl ?? []) {
       if (!isPlatformId(p.platform)) continue;
-      items.find((c) => c.userId === p.creator_id)?.platforms.push({ platform: p.platform, username: p.username, followerCount: p.follower_count });
+      items.find((c) => c.userId === p.creator_id)?.platforms.push({
+        platform: p.platform, username: p.username, followerCount: p.follower_count,
+        verifiedVia: p.verified_via === "bio_code" || p.verified_via === "youtube" ? p.verified_via : null,
+      });
     }
   }
   return { items, total: totalOf(rows) };

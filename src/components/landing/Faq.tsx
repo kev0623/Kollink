@@ -10,7 +10,7 @@ const ITEMS: { q: L; a: L }[] = [
   },
   {
     q: { zh: "創作者是怎麼審核的？", en: "How are creators reviewed?" },
-    a: { zh: "創作者註冊後，要在 IG、YouTube 等平台的自我介紹放上平台給的驗證碼，由平台人工確認帳號是本人的，通過後才會出現在列表上。", en: "After signing up, a creator adds a code we give them to the bio of their Instagram, YouTube or other account. Our team checks the account is theirs before they appear in the list." },
+    a: { zh: "每位創作者都經過平台人工審核才會出現在列表上。確認過帳號是本人的創作者會有「已驗證」標章（在自我介紹放驗證碼，或用平台官方登入授權）。", en: "Every creator is reviewed by our team before appearing in the list. Creators who proved the account is theirs, with a code in their bio or by signing in with the platform, get a Verified badge." },
   },
   {
     q: { zh: "品牌付的錢什麼時候會到創作者手上？", en: "When does the creator get paid?" },

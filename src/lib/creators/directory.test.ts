@@ -48,7 +48,7 @@ describe("toDirectory", () => {
       total: 27,
       items: [{
         handle: "mei", displayName: "小美", avatarPath: null, coverPath: null, region: "台北市", categories: ["美妝"],
-        followerCount: 1200, engagementRate: 3.5, rating: 4.8, reviewCount: 3, minPrice: 3000, platforms: [],
+        followerCount: 1200, engagementRate: 3.5, rating: 4.8, reviewCount: 3, minPrice: 3000, platforms: [], verified: false,
       }],
     });
   });
