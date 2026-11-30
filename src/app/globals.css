@@ -7,33 +7,33 @@
  * static：3D 場景用 getComputedStyle 讀 --color-thread 等變數，即使沒有 utility 用到也要輸出。
  */
 @theme static {
-  --color-bg: #0D1424;
-  --color-panel: #131C31;
-  --color-surface: #1A2540;
-  --color-subtle: #24304F;
-  --color-subtle-hover: #33426A;
-  --color-line: #2A3654;
-  --color-line-strong: #62739A;
-  --color-ink: #EEF1F7;
-  --color-on-ink: #0D1424;
-  --color-muted: #9AA6BF;
-  --color-primary: #D9392F;
-  --color-primary-hover: #C2322A;
-  --color-on-primary: #FFFFFF;
-  --color-primary-soft: #3A1D26;
+  --color-bg: #161823;
+  --color-panel: #1B1D29;
+  --color-surface: #222533;
+  --color-subtle: #2A2D3B;
+  --color-subtle-hover: #363948;
+  --color-line: #2E3140;
+  --color-line-strong: #5E616D;
+  --color-ink: #FBECDE;
+  --color-on-ink: #161823;
+  --color-muted: #A9A3A0;
+  --color-primary: #E8CF86;
+  --color-primary-hover: #D9BD6E;
+  --color-on-primary: #161823;
+  --color-primary-soft: #3A3426;
   /* LINE 品牌色（LINE 登入按鈕；依 LINE 品牌規範，兩個主題相同） */
   --color-line-brand: #06C755;
   --color-line-brand-hover: #05B34C;
   --color-on-line-brand: #FFFFFF;
-  --color-accent: #FF7A70;
-  --color-thread: #F0483E;
-  --color-thread-glow: #FF6B5E;
-  --color-far: #2A3654;
+  --color-accent: #E8CF86;
+  --color-thread: #E8CF86;
+  --color-thread-glow: #F3E0A8;
+  --color-far: #2E3140;
   --color-success: #8FD3BF;
-  --color-success-soft: #17332F;
+  --color-success-soft: #17302C;
   --color-danger: #FF8A80;
-  --color-danger-soft: #3A1A1E;
-  --color-focus: #FF9A8F;
+  --color-danger-soft: #3A1C22;
+  --color-focus: #F3E0A8;
   --color-qr-bg: #FFFFFF;
 
   --radius-card: 20px;
@@ -50,76 +50,76 @@
 
 /* light:start */
 :root[data-theme="light"] {
-  --color-bg: #F3F5F9;
-  --color-panel: #E9EDF4;
-  --color-surface: #FFFFFF;
-  --color-subtle: #EEF1F6;
-  --color-subtle-hover: #DDE3EE;
-  --color-line: #D5DBE7;
-  --color-line-strong: #7D88A0;
-  --color-ink: #0D1424;
-  --color-on-ink: #FFFFFF;
-  --color-muted: #56617A;
-  --color-primary: #D2342B;
-  --color-primary-hover: #B8281F;
-  --color-on-primary: #FFFFFF;
-  --color-primary-soft: #FBE4E1;
+  --color-bg: #F1EBDD;
+  --color-panel: #E9E1CF;
+  --color-surface: #FBF8F1;
+  --color-subtle: #EEE7D8;
+  --color-subtle-hover: #E3D9C5;
+  --color-line: #DDD2BE;
+  --color-line-strong: #8E7F6E;
+  --color-ink: #3B2A21;
+  --color-on-ink: #FBF8F1;
+  --color-muted: #6B5D52;
+  --color-primary: #E6CB7E;
+  --color-primary-hover: #DABB64;
+  --color-on-primary: #3B2A21;
+  --color-primary-soft: #F5EACB;
   /* LINE 品牌色（LINE 登入按鈕；依 LINE 品牌規範，兩個主題相同） */
   --color-line-brand: #06C755;
   --color-line-brand-hover: #05B34C;
   --color-on-line-brand: #FFFFFF;
-  --color-accent: #B8281F;
-  --color-thread: #D2342B;
-  --color-thread-glow: #E8584E;
-  --color-far: #C9D1E0;
+  --color-accent: #4E6482;
+  --color-thread: #7F95B0;
+  --color-thread-glow: #9FB2C9;
+  --color-far: #DDD2BE;
   --color-success: #17705A;
-  --color-success-soft: #DDF3EC;
+  --color-success-soft: #DDF0E6;
   --color-danger: #B42318;
-  --color-danger-soft: #FDECEA;
-  --color-focus: #B8281F;
+  --color-danger-soft: #FBE6E1;
+  --color-focus: #4E6482;
   --color-qr-bg: #FFFFFF;
   color-scheme: light;
-  --elev-card: 0 1px 2px rgb(13 20 36 / 0.05), 0 10px 28px -16px rgb(13 20 36 / 0.16);
-  --elev-pop: 0 2px 6px rgb(13 20 36 / 0.06), 0 24px 48px -16px rgb(13 20 36 / 0.22);
-  --elev-btn: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(13 20 36 / 0.12);
+  --elev-card: 0 1px 2px rgb(59 42 33 / 0.05), 0 10px 28px -16px rgb(59 42 33 / 0.16);
+  --elev-pop: 0 2px 6px rgb(59 42 33 / 0.06), 0 24px 48px -16px rgb(59 42 33 / 0.22);
+  --elev-btn: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(59 42 33 / 0.12);
 }
 /* light:end */
 
 @media (prefers-color-scheme: light) {
   /* light-nojs:start */
   :root:not([data-theme]) {
-    --color-bg: #F3F5F9;
-    --color-panel: #E9EDF4;
-    --color-surface: #FFFFFF;
-    --color-subtle: #EEF1F6;
-    --color-subtle-hover: #DDE3EE;
-    --color-line: #D5DBE7;
-    --color-line-strong: #7D88A0;
-    --color-ink: #0D1424;
-    --color-on-ink: #FFFFFF;
-    --color-muted: #56617A;
-    --color-primary: #D2342B;
-    --color-primary-hover: #B8281F;
-    --color-on-primary: #FFFFFF;
-    --color-primary-soft: #FBE4E1;
+    --color-bg: #F1EBDD;
+    --color-panel: #E9E1CF;
+    --color-surface: #FBF8F1;
+    --color-subtle: #EEE7D8;
+    --color-subtle-hover: #E3D9C5;
+    --color-line: #DDD2BE;
+    --color-line-strong: #8E7F6E;
+    --color-ink: #3B2A21;
+    --color-on-ink: #FBF8F1;
+    --color-muted: #6B5D52;
+    --color-primary: #E6CB7E;
+    --color-primary-hover: #DABB64;
+    --color-on-primary: #3B2A21;
+    --color-primary-soft: #F5EACB;
     /* LINE 品牌色（LINE 登入按鈕；依 LINE 品牌規範，兩個主題相同） */
     --color-line-brand: #06C755;
     --color-line-brand-hover: #05B34C;
     --color-on-line-brand: #FFFFFF;
-    --color-accent: #B8281F;
-    --color-thread: #D2342B;
-    --color-thread-glow: #E8584E;
-    --color-far: #C9D1E0;
+    --color-accent: #4E6482;
+    --color-thread: #7F95B0;
+    --color-thread-glow: #9FB2C9;
+    --color-far: #DDD2BE;
     --color-success: #17705A;
-    --color-success-soft: #DDF3EC;
+    --color-success-soft: #DDF0E6;
     --color-danger: #B42318;
-    --color-danger-soft: #FDECEA;
-    --color-focus: #B8281F;
+    --color-danger-soft: #FBE6E1;
+    --color-focus: #4E6482;
     --color-qr-bg: #FFFFFF;
     color-scheme: light;
-    --elev-card: 0 1px 2px rgb(13 20 36 / 0.05), 0 10px 28px -16px rgb(13 20 36 / 0.16);
-    --elev-pop: 0 2px 6px rgb(13 20 36 / 0.06), 0 24px 48px -16px rgb(13 20 36 / 0.22);
-    --elev-btn: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(13 20 36 / 0.12);
+    --elev-card: 0 1px 2px rgb(59 42 33 / 0.05), 0 10px 28px -16px rgb(59 42 33 / 0.16);
+    --elev-pop: 0 2px 6px rgb(59 42 33 / 0.06), 0 24px 48px -16px rgb(59 42 33 / 0.22);
+    --elev-btn: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(59 42 33 / 0.12);
   }
   /* light-nojs:end */
 }
@@ -300,14 +300,27 @@ html[data-lang="en"] [data-l="zh"] {
 
 /* 頁尾：兩種主題都是深色底、淺色字（區塊內把顏色 token 換成深色主題的值） */
 .night {
-  --color-ink: #EEF1F7;
-  --color-muted: #9AA6BF;
-  --color-line: #2A3654;
-  --color-thread: #F0483E;
-  --color-accent: #FF7A70;
-  --color-focus: #FF9A8F;
-  background: #131C31;
+  --color-ink: #FBECDE;
+  --color-muted: #A9A3A0;
+  --color-line: #33364A;
+  --color-thread: #E8CF86;
+  --color-accent: #E8CF86;
+  --color-focus: #F3E0A8;
+  background: #1F2130;
   color: var(--color-ink);
+}
+/* 淺色主題的頁尾改用深咖啡（同一組淺色配色裡最深的顏色） */
+:root[data-theme="light"] .night {
+  --color-muted: #CDBFB2;
+  --color-line: #5A463A;
+  background: #3B2A21;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .night {
+    --color-muted: #CDBFB2;
+    --color-line: #5A463A;
+    background: #3B2A21;
+  }
 }
 
 /* 主視覺的光暈：大標後面一團很淡的紅線色，讓標題從背景浮出來 */

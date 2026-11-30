@@ -10,8 +10,8 @@ describe("readPalette", () => {
   });
   it("讀不到或格式不對時用深色預設值", () => {
     const p = readPalette(style({ "--color-thread": "red" }), null);
-    expect(p.thread).toBe("#F0483E");
-    expect(p.bg).toBe("#0D1424");
+    expect(p.thread).toBe("#E8CF86");
+    expect(p.bg).toBe("#161823");
     expect(p.light).toBe(false);
   });
   it("沒有 data-theme 時以底色亮度判斷深淺；有 data-theme 時以它為準", () => {
