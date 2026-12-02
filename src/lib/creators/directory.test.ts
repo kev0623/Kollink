@@ -63,7 +63,7 @@ describe("toDirectory", () => {
     expect(toDirectory([row({ follower_count: null })]).items[0].followerCount).toBeNull();
   });
   it("訪客沒有「粉絲數多」的排序", () => {
-    expect(directorySortsFor(false).map((s) => s.value)).toEqual(["newest", "rating", "price"]);
+    expect(directorySortsFor(false).map((s) => s.value)).toEqual(["newest", "rating"]);
     expect(directorySortsFor(true).map((s) => s.value)).toEqual(["newest", "followers", "rating", "price"]);
   });
   it("沒有列時 total 是 0", () => {

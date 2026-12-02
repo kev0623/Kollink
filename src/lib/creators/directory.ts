@@ -20,9 +20,9 @@ export const DIRECTORY_SORTS = [
 ] as const satisfies readonly { value: string; label: L }[];
 export type DirectorySort = (typeof DIRECTORY_SORTS)[number]["value"];
 
-/** 訪客看不到粉絲數，所以也不能依粉絲數排序（資料庫同樣會忽略）。 */
+/** 訪客看不到粉絲數與報價，所以也不能依粉絲數或價格排序（資料庫同樣會忽略）。 */
 export function directorySortsFor(signedIn: boolean) {
-  return DIRECTORY_SORTS.filter((s) => signedIn || s.value !== "followers");
+  return DIRECTORY_SORTS.filter((s) => signedIn || (s.value !== "followers" && s.value !== "price"));
 }
 
 export type DirectoryQuery = {

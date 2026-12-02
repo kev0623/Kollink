@@ -41,7 +41,7 @@ async function Profile({ params }: Props) {
   const favorite = viewer === "brand" ? await loadIsFavorite(creator.userId) : undefined;
   return (
     <ProfileView
-      creator={creator} portfolio={portfolio} rates={rates} platforms={platforms} viewer={viewer} favorite={favorite}
+      creator={creator} portfolio={portfolio} rates={rates} signedIn={me !== null} platforms={platforms} viewer={viewer} favorite={favorite}
       stats={stats} reviews={reviews.items} hasMoreReviews={reviews.hasMore}
     />
   );

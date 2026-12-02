@@ -20,12 +20,14 @@ import type { ProfilePlatform } from "@/lib/creators/public-profile";
 /** favorite：品牌是否已收藏；只有品牌瀏覽時才有意義（其他身分不顯示 ♡）。 */
 type Props = {
   creator: PublicCreator; portfolio: PortfolioItem[]; rates: Rate[]; viewer: ViewerKind; favorite?: boolean;
+  /** 有沒有登入：報價登入後才看得到（資料庫對訪客不回傳報價） */
+  signedIn?: boolean;
   platforms?: ProfilePlatform[];
   /** 評分統計與品牌寫的評價（已公開的）；hasMoreReviews＝還有更舊的沒列出來 */
   stats?: ReviewStats; reviews?: PublicReview[]; hasMoreReviews?: boolean;
 };
 
-export function ProfileView({ creator: c, portfolio, rates, platforms = [], viewer, favorite, stats = NO_REVIEW_STATS, reviews = [], hasMoreReviews }: Props) {
+export function ProfileView({ creator: c, portfolio, rates, signedIn = true, platforms = [], viewer, favorite, stats = NO_REVIEW_STATS, reviews = [], hasMoreReviews }: Props) {
   return (
     <div className="pt-2 md:pt-6">
       {c.isSelf && c.status !== "approved" && <SelfPreviewBanner status={c.status} />}
@@ -45,7 +47,7 @@ export function ProfileView({ creator: c, portfolio, rates, platforms = [], view
               ? <Chips label="想接的合作" items={c.collabTypes} />
               : <p className="text-sm text-muted">尚未設定</p>}
           </Section>
-          <RatesSection viewer={viewer} rates={rates} collabTypes={c.collabTypes} />
+          <RatesSection viewer={viewer} rates={rates} collabTypes={c.collabTypes} signedIn={signedIn} handle={c.handle} />
           <ReviewsSection stats={stats} reviews={reviews} hasMore={hasMoreReviews === true} />
         </div>
       </div>
@@ -242,11 +244,32 @@ function PortfolioGrid({ name, items }: { name: string; items: PortfolioItem[] }
   );
 }
 
-/** 報價是公開的：所有人（含訪客）都看得到。訪客另外看到一行「怎麼邀請」。 */
-function RatesSection({ viewer, rates, collabTypes }: { viewer: ViewerKind; rates: Rate[]; collabTypes: string[] }) {
+/** 報價登入後才看得到：訪客只看到合作形式與登入連結。訪客另外看到一行「怎麼邀請」。 */
+function RatesSection({ viewer, rates, collabTypes, signedIn, handle }: {
+  viewer: ViewerKind; rates: Rate[]; collabTypes: string[]; signedIn: boolean; handle: string;
+}) {
   return (
     <Section title="報價方案" card>
-      {rates.length === 0 ? (
+      {!signedIn ? (
+        <>
+          {collabTypes.length > 0 && (
+            <ul className="divide-y divide-line">
+              {collabTypes.map((t) => (
+                <li key={t} className="flex items-center justify-between py-3 text-sm">
+                  <span className="text-ink">{t}</span>
+                  <span className="text-muted">••••</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link
+            href={`/login?next=${encodeURIComponent(`/c/${handle}`)}`}
+            className={`inline-flex min-h-11 items-center gap-1 text-sm font-bold text-ink underline underline-offset-4 hover:text-accent ${collabTypes.length > 0 ? "mt-2" : ""}`}
+          >
+            <Lock size={14} strokeWidth={1.5} aria-hidden="true" />登入後查看報價
+          </Link>
+        </>
+      ) : rates.length === 0 ? (
         // 沒有報價＝報價待議（創作者勾了待議，或舊帳號沒填）：列出想接的合作形式，價格寫「待議」
         <>
           {collabTypes.length > 0 && (

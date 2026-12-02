@@ -45,7 +45,7 @@ export function RatesForm({ collabTypes, savedCollabTypes, initial, initialNegot
             <h3 className="text-lg font-bold text-ink">報價</h3>
             <UnsavedBadge show={dirty} />
           </div>
-          <p className="mt-1 text-sm text-muted">留空代表不提供這個合作形式的報價，但至少要填一種；不想公開價格可以勾「報價待議」，卡片和公開頁會顯示「待議」。</p>
+          <p className="mt-1 text-sm text-muted">登入的人才看得到。留空代表不提供這個合作形式的報價，但至少要填一種；不想公開價格可以勾「報價待議」，卡片和公開頁會顯示「待議」。</p>
         </div>
         {collabTypes.length === 0 ? (
           <p className="text-sm text-muted">先在上方勾選想接的合作形式。</p>

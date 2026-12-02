@@ -21,7 +21,7 @@ export default function ForCreatorsPage() {
         body={{ zh: "通過審核後，你的頁面會出現在公開的創作者列表，品牌搜尋得到。", en: "Once approved, your page appears in the public creator directory where brands can find it." }}
         points={[
           { zh: "放作品、類別、風格標籤與互動率；粉絲數與貼文連結只給登入的人看", en: "Show your work, categories, style tags and engagement; follower count and post links are for logged-in users only" },
-          { zh: "各種合作形式分開報價，報價是公開的", en: "Price each collaboration type separately; rates are public" },
+          { zh: "各種合作形式分開報價，登入的品牌才看得到", en: "Price each collaboration type separately; only signed-in users see your rates" },
           { zh: "合作完成後累積的評價會顯示在頁面上", en: "Reviews from finished collaborations build up on your page" },
         ]}
       />
