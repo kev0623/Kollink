@@ -27,8 +27,8 @@ describe("CreatorCard", () => {
     expect(out).toContain("3.5%");
     expect(out).toContain("NT$4,500");
   });
-  it("沒有報價時起價顯示「洽談」", () => {
-    expect(card({ minPrice: null })).toContain("洽談");
+  it("沒有報價時起價顯示「待議」", () => {
+    expect(card({ minPrice: null })).toContain("待議");
   });
   it("標籤最多 3 個，風格標籤優先", () => {
     const out = card();

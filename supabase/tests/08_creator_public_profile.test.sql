@@ -37,7 +37,7 @@ select ok(has_column_privilege('anon', 'public.creator_portfolio_items', 'image_
 select ok(not has_table_privilege('authenticated', 'public.creator_portfolio_items', 'INSERT'), 'authenticated 沒有作品 INSERT');
 select ok(not has_table_privilege('service_role', 'public.creator_portfolio_items', 'INSERT'), 'service_role 沒有作品 INSERT');
 select ok(has_function_privilege('anon', 'public.get_public_creator(text)', 'EXECUTE'), 'anon 可以呼叫 get_public_creator');
-select ok(not has_function_privilege('anon', 'public.set_creator_rates(jsonb)', 'EXECUTE'), 'anon 不能呼叫 set_creator_rates');
+select ok(not has_function_privilege('anon', 'public.set_creator_rates(jsonb, boolean)', 'EXECUTE'), 'anon 不能呼叫 set_creator_rates');
 select ok(not has_function_privilege('authenticated', 'public.check_text_list(text[], text, integer, integer)', 'EXECUTE'),
   '內部檢查函式不開放');
 

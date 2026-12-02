@@ -30,6 +30,7 @@ describe("loadOwnPublicProfile", () => {
       profile: { bio: "", styleTags: ["日系"], collabTypes: ["IG 貼文", "Reels"], engagementRate: 3.5, audienceAge: "18-24", avatarPath: null },
       portfolio: [{ imagePath: "u1/portfolio-a.jpg", linkUrl: "https://www.instagram.com/p/1/" }],
       rates: [{ collabType: "IG 貼文", priceTwd: 4500 }, { collabType: "Reels", priceTwd: 8000 }],
+      rateNegotiable: false,
     });
   });
   it("任何一個查詢失敗就丟出", async () => {

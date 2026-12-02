@@ -77,14 +77,17 @@ export async function updateRatesAction(_prev: FormState, fd: FormData): Promise
   const values: FormValues = Object.fromEntries(
     profile.collabTypes.map((t) => [`price:${t}`, rates.find((r) => r.collabType === t)?.price ?? ""]),
   );
-  const fieldErrors: Record<string, string> = { ...validateRates(rates) };
-  // 至少一種報價（資料庫 set_creator_rates 也會擋）
-  if (rates.length === 0) fieldErrors.rates = "至少要填一種報價";
+  // 勾「待議」就不收報價（資料庫 set_creator_rates 會清空報價）
+  const negotiable = fd.get("negotiable") === "on";
+  const fieldErrors: Record<string, string> = negotiable ? {} : { ...validateRates(rates) };
+  // 至少一種報價，或勾選待議（資料庫 set_creator_rates 也會擋）
+  if (!negotiable && rates.length === 0) fieldErrors.rates = "至少要填一種報價，或勾選「報價待議」";
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_creator_rates", {
-    p_rates: rates.map((r) => ({ collab_type: r.collabType, price_twd: Number(r.price) })),
+    p_rates: negotiable ? [] : rates.map((r) => ({ collab_type: r.collabType, price_twd: Number(r.price) })),
+    p_negotiable: negotiable,
   });
   if (error) return failure(error, values);
   revalidateProfile(me.creator.handle);

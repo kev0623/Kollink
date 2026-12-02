@@ -54,10 +54,14 @@ export async function checkHandleAction(raw: string): Promise<{ ok: true; handle
 export async function createCreatorAccountAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const input = parseCreatorForm(fd);
   // 只收勾選的平台能接的報價項目
-  const rates = parseRatesForm(fd, rateTypesFor(input.platforms.map((p) => p.platform)));
+  const allowed = rateTypesFor(input.platforms.map((p) => p.platform));
+  const rates = parseRatesForm(fd, allowed);
+  // 報價待議：只送想接的合作形式，不送價格
+  const negotiable = fd.get("negotiable") === "on";
+  const types = [...new Set(fd.getAll("collabTypes").filter((t): t is string => typeof t === "string" && allowed.includes(t)))];
   const values = { displayName: input.displayName, handle: input.handle, region: input.region, categories: input.categories };
-  const fieldErrors: Record<string, string> = { ...validateCreatorInput(input), ...validateRates(rates) };
-  if (rates.length === 0) fieldErrors.rates = "至少填一種合作形式的報價";
+  const fieldErrors: Record<string, string> = { ...validateCreatorInput(input), ...(negotiable ? {} : validateRates(rates)) };
+  if (negotiable ? types.length === 0 : rates.length === 0) fieldErrors.rates = negotiable ? "至少選一種合作形式" : "至少填一種合作形式的報價";
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
 
   const supabase = await createClient();
@@ -67,7 +71,8 @@ export async function createCreatorAccountAction(_prev: FormState, fd: FormData)
     p_platforms: platformsPayload(input.platforms),
     p_region: input.region,
     p_categories: input.categories,
-    p_rates: rates.map((r) => ({ collab_type: r.collabType, price_twd: Number(r.price) })),
+    p_rates: negotiable ? types.map((t) => ({ collab_type: t })) : rates.map((r) => ({ collab_type: r.collabType, price_twd: Number(r.price) })),
+    p_rate_negotiable: negotiable,
   });
   if (error) {
     const mapped = mapAccountError(error);

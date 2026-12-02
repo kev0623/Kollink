@@ -54,7 +54,7 @@ async function Editor() {
           <h2 id="profile-title" className="font-serif text-2xl font-bold text-ink">公開頁</h2>
           <Link href={`/c/${c.handle}`} className={btn.secondary}>預覽公開頁</Link>
         </div>
-        <ProfileAndRates userId={me.id} displayName={me.profile.displayName} profile={own.profile} rates={own.rates} />
+        <ProfileAndRates userId={me.id} displayName={me.profile.displayName} profile={own.profile} rates={own.rates} rateNegotiable={own.rateNegotiable} />
       </section>
       <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-6 space-y-4">
         <h2 id="portfolio-title" className="font-serif text-2xl font-bold text-ink">作品</h2>
