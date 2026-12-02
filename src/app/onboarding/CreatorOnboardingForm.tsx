@@ -47,6 +47,7 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
   const [categories, setCategories] = useState<string[]>([]);
   const [offered, setOffered] = useState<string[]>([]);
   const [prices, setPrices] = useState<Record<string, string>>({});
+  const [negotiable, setNegotiable] = useState(false);
   const [local, setLocal] = useState<Record<string, string>>({});
   const [checking, startCheck] = useTransition();
 
@@ -103,9 +104,10 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
   }
   function ratesProblem(): Record<string, string> | null {
     const filled = chosen.map((t) => ({ collabType: t, price: (prices[t] ?? "").replace(/[,，\s]/g, "") }));
-    const errs: Record<string, string> = { ...validateRates(filled.filter((r) => r.price !== "")) };
-    for (const r of filled) if (r.price === "") errs[`price:${r.collabType}`] = "請填價格";
-    if (chosen.length === 0) errs.rates = "至少選一種合作形式並填價格";
+    // 待議：只選合作形式，不填價格
+    const errs: Record<string, string> = negotiable ? {} : { ...validateRates(filled.filter((r) => r.price !== "")) };
+    if (!negotiable) for (const r of filled) if (r.price === "") errs[`price:${r.collabType}`] = "請填價格";
+    if (chosen.length === 0) errs.rates = negotiable ? "至少選一種合作形式" : "至少選一種合作形式並填價格";
     return Object.keys(errs).length > 0 ? errs : null;
   }
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -143,7 +145,9 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
         ))}
         <input type="hidden" name="region" value={region} />
         {step !== "about" && categories.map((c) => <input key={c} type="hidden" name="categories" value={c} />)}
-        {chosen.map((t) => <input key={t} type="hidden" name={`price:${t}`} value={prices[t] ?? ""} />)}
+        {chosen.map((t) => <input key={t} type="hidden" name={`price:${t}`} value={negotiable ? "" : (prices[t] ?? "")} />)}
+        {chosen.map((t) => <input key={t} type="hidden" name="collabTypes" value={t} />)}
+        {negotiable && <input type="hidden" name="negotiable" value="on" />}
 
         {step !== "handle" && (
           <button type="button" onClick={back} disabled={busy} className={`${btn.icon} -ml-2 bg-subtle`}>
@@ -211,6 +215,10 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
         {step === "rates" && (
           <fieldset className="space-y-5">
             <legend className="text-sm text-muted">勾選你願意接的合作形式並填價格，至少一種。報價會公開顯示在你的頁面，之後隨時可以改。</legend>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-input border border-line-strong p-3 text-ink">
+              <input type="checkbox" checked={negotiable} onChange={(e) => { setNegotiable(e.target.checked); setLocal({}); }} className="h-5 w-5 shrink-0 accent-primary" />
+              <span><span className="font-bold">報價待議</span><span className="block text-xs text-muted">先不公開價格，跟品牌個別談。一樣要勾選想接的合作形式。</span></span>
+            </label>
             {[...PLATFORMS.filter((p) => platforms.some((x) => x.platform === p.id)).map((p) => p.id), null].map((pid) => (
               <div key={pid ?? "any"} className="space-y-2">
                 <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
@@ -225,7 +233,7 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
                         <input type="checkbox" checked={on} onChange={() => toggleType(t)} className="h-5 w-5 shrink-0 accent-primary" />
                         <span><span className="font-bold">{r.label}</span>{r.hint && r.platform && <span className="block text-xs text-muted">{r.hint}</span>}</span>
                       </label>
-                      {on && (
+                      {on && !negotiable && (
                         <div className="mt-2 pl-8">
                           <Field label="價格（NT$）" mark="required" error={fe[`price:${t}`]} hint={r.platform === null ? r.hint : undefined}>
                             {(c) => (

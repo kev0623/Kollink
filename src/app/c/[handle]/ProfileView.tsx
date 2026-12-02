@@ -45,7 +45,7 @@ export function ProfileView({ creator: c, portfolio, rates, platforms = [], view
               ? <Chips label="想接的合作" items={c.collabTypes} />
               : <p className="text-sm text-muted">尚未設定</p>}
           </Section>
-          <RatesSection viewer={viewer} rates={rates} />
+          <RatesSection viewer={viewer} rates={rates} collabTypes={c.collabTypes} />
           <ReviewsSection stats={stats} reviews={reviews} hasMore={hasMoreReviews === true} />
         </div>
       </div>
@@ -243,11 +243,24 @@ function PortfolioGrid({ name, items }: { name: string; items: PortfolioItem[] }
 }
 
 /** 報價是公開的：所有人（含訪客）都看得到。訪客另外看到一行「怎麼邀請」。 */
-function RatesSection({ viewer, rates }: { viewer: ViewerKind; rates: Rate[] }) {
+function RatesSection({ viewer, rates, collabTypes }: { viewer: ViewerKind; rates: Rate[]; collabTypes: string[] }) {
   return (
     <Section title="報價方案" card>
       {rates.length === 0 ? (
-        <p className="text-sm text-muted">{viewer === "brand" ? "尚未提供報價，可以直接邀請洽談" : "尚未提供報價"}</p>
+        // 沒有報價＝報價待議（創作者勾了待議，或舊帳號沒填）：列出想接的合作形式，價格寫「待議」
+        <>
+          {collabTypes.length > 0 && (
+            <ul className="divide-y divide-line">
+              {collabTypes.map((t) => (
+                <li key={t} className="flex items-center justify-between py-3 text-sm">
+                  <span className="text-ink">{t}</span>
+                  <span className="font-bold text-ink">待議</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className={`text-sm text-muted ${collabTypes.length > 0 ? "mt-3" : ""}`}>{viewer === "brand" ? "報價待議，可以直接邀請洽談" : "報價待議"}</p>
+        </>
       ) : (
         <ul className="divide-y divide-line">
           {rates.map((r) => (

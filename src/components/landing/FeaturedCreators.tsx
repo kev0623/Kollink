@@ -6,6 +6,8 @@ import { formatNumber, formatTwd, initialOf } from "@/lib/format";
 import { formatRating } from "@/lib/reviews/view";
 import { T, TList } from "@/components/i18n/T";
 import { optionLabel } from "@/lib/lang";
+import { platformDef } from "@/lib/platforms";
+import { PlatformIcon } from "@/components/ui/PlatformIcon";
 import { DIRECTORY_PATH, type DirectoryCreator } from "@/lib/creators/directory";
 import { loadFeatured } from "@/lib/creators/directory-load";
 
@@ -63,7 +65,7 @@ async function Loaded() {
   );
 }
 
-/** 整張都是圖的卡片：左上角粉絲數，名字與類別疊在下方的漸層上（漸層與文字都用底色／文字色 token，深淺色都讀得到）。 */
+/** 整張都是圖的卡片：左上角粉絲數、右上角經營的平台，名字與類別疊在下方的漸層上，右下角是起價（沒有報價顯示「待議」）（漸層與文字都用底色／文字色 token，深淺色都讀得到）。 */
 function HeroCard({ c }: { c: DirectoryCreator }) {
   const image = creatorMediaUrl(c.coverPath) ?? creatorMediaUrl(c.avatarPath);
   return (
@@ -84,6 +86,12 @@ function HeroCard({ c }: { c: DirectoryCreator }) {
           {formatNumber(c.followerCount)}<T zh=" 粉絲" en=" followers" />
         </span>
       )}
+      {c.platforms.length > 0 && (
+        <span className="absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-btn bg-bg/85 px-2.5 py-1.5 text-ink">
+          {c.platforms.map((p) => <PlatformIcon key={p} platform={p} size={14} />)}
+          <span className="sr-only"><T zh="經營平台：" en="Platforms: " />{c.platforms.map((p) => platformDef(p).label.zh).join("、")}</span>
+        </span>
+      )}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bg via-bg/85 to-transparent px-3 pb-3 pt-12 md:px-4 md:pb-4">
         <p className="flex items-center justify-between gap-2">
           <span className="min-w-0 truncate font-bold text-ink group-hover:underline group-hover:underline-offset-4">{c.displayName}</span>
@@ -96,8 +104,11 @@ function HeroCard({ c }: { c: DirectoryCreator }) {
         </p>
         <p className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted">
           <span className="min-w-0 truncate">{c.categories.length > 0 ? <TList items={c.categories.map(optionLabel)} /> : c.region ? <T {...optionLabel(c.region)} /> : null}</span>
-          {c.minPrice !== null && (
+          {c.minPrice !== null ? (
             <span className="shrink-0 text-sm font-bold tabular-nums text-ink">{formatTwd(c.minPrice)}<span className="ml-0.5 text-xs font-normal text-muted"><T zh="起" en="+" /></span></span>
+          ) : (
+            // 沒有報價＝創作者選了報價待議
+            <span className="shrink-0 text-sm font-bold text-ink"><T zh="待議" en="Negotiable" /></span>
           )}
         </p>
       </div>

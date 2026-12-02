@@ -355,14 +355,14 @@ isOneToOne: false
                   ]
                 },"creator_profiles": {
                   Row: {
-                    "audience_age": string | null,"avatar_path": string | null,"bio": string | null,"categories": (string)[],"collab_types": (string)[],"created_at": string,"engagement_rate": number | null,"follower_count": number,"handle": string,"handle_locked_at": string | null,"ig_username": string | null,"region": string | null,"review_note": string | null,"status": string,"style_tags": (string)[],"user_id": string
+                    "audience_age": string | null,"avatar_path": string | null,"bio": string | null,"categories": (string)[],"collab_types": (string)[],"created_at": string,"engagement_rate": number | null,"follower_count": number,"handle": string,"handle_locked_at": string | null,"ig_username": string | null,"rate_negotiable": boolean,"region": string | null,"review_note": string | null,"status": string,"style_tags": (string)[],"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience_age"?: string | null,"avatar_path"?: string | null,"bio"?: string | null,"categories"?: (string)[],"collab_types"?: (string)[],"created_at"?: string,"engagement_rate"?: number | null,"follower_count"?: number,"handle": string,"handle_locked_at"?: string | null,"ig_username"?: string | null,"region"?: string | null,"review_note"?: string | null,"status"?: string,"style_tags"?: (string)[],"user_id": string
+                    "audience_age"?: string | null,"avatar_path"?: string | null,"bio"?: string | null,"categories"?: (string)[],"collab_types"?: (string)[],"created_at"?: string,"engagement_rate"?: number | null,"follower_count"?: number,"handle": string,"handle_locked_at"?: string | null,"ig_username"?: string | null,"rate_negotiable"?: boolean,"region"?: string | null,"review_note"?: string | null,"status"?: string,"style_tags"?: (string)[],"user_id": string
                   }
                   Update: {
-                    "audience_age"?: string | null,"avatar_path"?: string | null,"bio"?: string | null,"categories"?: (string)[],"collab_types"?: (string)[],"created_at"?: string,"engagement_rate"?: number | null,"follower_count"?: number,"handle"?: string,"handle_locked_at"?: string | null,"ig_username"?: string | null,"region"?: string | null,"review_note"?: string | null,"status"?: string,"style_tags"?: (string)[],"user_id"?: string
+                    "audience_age"?: string | null,"avatar_path"?: string | null,"bio"?: string | null,"categories"?: (string)[],"collab_types"?: (string)[],"created_at"?: string,"engagement_rate"?: number | null,"follower_count"?: number,"handle"?: string,"handle_locked_at"?: string | null,"ig_username"?: string | null,"rate_negotiable"?: boolean,"region"?: string | null,"review_note"?: string | null,"status"?: string,"style_tags"?: (string)[],"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -708,7 +708,7 @@ isOneToOne: false
 { Args: { "p_categories": (string)[],"p_display_name": string,"p_follower_count": number,"p_handle": string,"p_ig_username": string,"p_region": string }; Returns: string
                            },
 "create_creator_with_platforms":
-{ Args: { "p_categories": (string)[],"p_display_name": string,"p_handle": string,"p_platforms": Json,"p_rates": Json,"p_region": string }; Returns: string
+{ Args: { "p_categories": (string)[],"p_display_name": string,"p_handle": string,"p_platforms": Json,"p_rate_negotiable"?: boolean,"p_rates": Json,"p_region": string }; Returns: string
                            },
 "create_creator_with_rates":
 { Args: { "p_categories": (string)[],"p_display_name": string,"p_follower_count": number,"p_handle": string,"p_ig_username": string,"p_rates": Json,"p_region": string }; Returns: string
@@ -918,7 +918,7 @@ isOneToOne: false
 { Args: { "p_items": Json }; Returns: undefined
                            },
 "set_creator_rates":
-{ Args: { "p_rates": Json }; Returns: undefined
+{ Args: { "p_negotiable"?: boolean,"p_rates": Json }; Returns: undefined
                            },
 "set_creator_status":
 { Args: { "p_action": string,"p_reason"?: string,"p_user_id": string }; Returns: string

@@ -6,8 +6,8 @@ select plan(31);
 insert into auth.users (id, email)
   select ('00000000-0000-0000-0000-0000000f50' || n)::uuid, 'pl-' || n || '@test.local' from unnest(array['01','02','03']) n;
 
-select ok(not has_function_privilege('anon', 'public.create_creator_with_platforms(text, text, jsonb, text, text[], jsonb)', 'EXECUTE'), 'anon 不能建立');
-select ok(not has_function_privilege('service_role', 'public.create_creator_with_platforms(text, text, jsonb, text, text[], jsonb)', 'EXECUTE'), 'service_role 不能建立');
+select ok(not has_function_privilege('anon', 'public.create_creator_with_platforms(text, text, jsonb, text, text[], jsonb, boolean)', 'EXECUTE'), 'anon 不能建立');
+select ok(not has_function_privilege('service_role', 'public.create_creator_with_platforms(text, text, jsonb, text, text[], jsonb, boolean)', 'EXECUTE'), 'service_role 不能建立');
 select ok(not has_function_privilege('authenticated', 'public.write_creator_platforms(uuid, jsonb)', 'EXECUTE'), '不能直接寫平台');
 select ok(not has_function_privilege('authenticated', 'public.check_platforms(jsonb)', 'EXECUTE'), '檢查函式不對外');
 select ok(not has_table_privilege('authenticated', 'public.creator_platforms', 'SELECT'), '不能直接讀平台資料表');

@@ -77,7 +77,7 @@ export function cardTags(c: Pick<SquareCreator, "styleTags" | "collabTypes">, ma
 }
 
 export function startingPriceLabel(minPrice: number | null): string {
-  return minPrice === null ? "洽談" : formatTwd(minPrice);
+  return minPrice === null ? "待議" : formatTwd(minPrice);
 }
 
 export function postPriceLabel(price: number | null): string {

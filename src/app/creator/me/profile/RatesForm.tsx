@@ -15,15 +15,16 @@ import { updateRatesAction } from "./actions";
  * collabTypes：上方「想接的合作」目前勾選的（含尚未儲存）。
  * savedCollabTypes：資料庫裡已儲存的；資料庫依已儲存的合作形式檢查報價，所以只有這些能填。
  */
-export function RatesForm({ collabTypes, savedCollabTypes, initial }: {
-  collabTypes: string[]; savedCollabTypes: string[]; initial: Rate[];
+export function RatesForm({ collabTypes, savedCollabTypes, initial, initialNegotiable }: {
+  collabTypes: string[]; savedCollabTypes: string[]; initial: Rate[]; initialNegotiable: boolean;
 }) {
   const initialPrices = Object.fromEntries(initial.map((r) => [r.collabType, String(r.priceTwd)]));
   const [prices, setPrices] = useState<Record<string, string>>(initialPrices);
-  const [saved, setSaved] = useState(() => JSON.stringify(initialPrices));
+  const [negotiable, setNegotiable] = useState(initialNegotiable);
+  const [saved, setSaved] = useState(() => JSON.stringify({ p: initialPrices, n: initialNegotiable }));
   const [showSaved, setShowSaved] = useState(false);
-  const pricesRef = useRef(prices);
-  useEffect(() => { pricesRef.current = prices; }, [prices]);
+  const pricesRef = useRef({ p: prices, n: negotiable });
+  useEffect(() => { pricesRef.current = { p: prices, n: negotiable }; }, [prices, negotiable]);
   const [state, action, pending] = useActionState<FormState, FormData>(async (prev, fd) => {
     const submitted = JSON.stringify(pricesRef.current);
     const res = await updateRatesAction(prev, fd);
@@ -32,7 +33,7 @@ export function RatesForm({ collabTypes, savedCollabTypes, initial }: {
     return res;
   }, {});
   const fe = state.fieldErrors ?? {};
-  const dirty = JSON.stringify(prices) !== saved;
+  const dirty = JSON.stringify({ p: prices, n: negotiable }) !== saved;
   const leaveGuard = useUnsavedChanges(dirty);
   const error = fe.rates ?? state.formError;
   const hasUnsavedTypes = collabTypes.some((t) => !savedCollabTypes.includes(t));
@@ -44,7 +45,7 @@ export function RatesForm({ collabTypes, savedCollabTypes, initial }: {
             <h3 className="text-lg font-bold text-ink">報價</h3>
             <UnsavedBadge show={dirty} />
           </div>
-          <p className="mt-1 text-sm text-muted">只有登入的品牌看得到。留空代表不提供這個合作形式的報價。</p>
+          <p className="mt-1 text-sm text-muted">留空代表不提供這個合作形式的報價，但至少要填一種；不想公開價格可以勾「報價待議」，卡片和公開頁會顯示「待議」。</p>
         </div>
         {collabTypes.length === 0 ? (
           <p className="text-sm text-muted">先在上方勾選想接的合作形式。</p>
@@ -53,7 +54,14 @@ export function RatesForm({ collabTypes, savedCollabTypes, initial }: {
             {hasUnsavedTypes && (
               <Notice tone="info">報價要先儲存合作形式才能填：請先按上方的「儲存基本資料」，新勾選的形式才會開放填寫。</Notice>
             )}
-            {collabTypes.map((t) => {
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-input border border-line-strong p-3 text-ink">
+              <input
+                type="checkbox" name="negotiable" checked={negotiable} className="h-5 w-5 shrink-0 accent-primary"
+                onChange={(e) => { setNegotiable(e.target.checked); setShowSaved(false); }}
+              />
+              <span><span className="font-bold">報價待議</span><span className="block text-xs text-muted">不公開價格，跟品牌個別談。勾選並儲存後，下面填的報價會清空。</span></span>
+            </label>
+            {!negotiable && collabTypes.map((t) => {
               const can = savedCollabTypes.includes(t);
               return (
                 <Field key={t} label={`${t}（NT$）`} error={fe[`price:${t}`]} hint={can ? undefined : "按上方「儲存基本資料」後就能填這個報價"}>

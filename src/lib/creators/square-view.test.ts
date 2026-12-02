@@ -47,8 +47,8 @@ describe("卡片顯示", () => {
     expect(cardTags(creator({ styleTags: ["a", "b", "c", "d"], collabTypes: ["IG 貼文"] }))).toEqual(["a", "b", "c"]);
     expect(cardTags(creator({ styleTags: ["Reels"], collabTypes: ["Reels"] }))).toEqual(["Reels"]);
   });
-  it("起價：沒有報價顯示「洽談」", () => {
-    expect(startingPriceLabel(null)).toBe("洽談");
+  it("起價：沒有報價顯示「待議」", () => {
+    expect(startingPriceLabel(null)).toBe("待議");
     expect(startingPriceLabel(4500)).toBe("NT$4,500");
     expect(startingPriceLabel(0)).toBe("NT$0");
   });
