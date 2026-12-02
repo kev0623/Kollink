@@ -1,4 +1,4 @@
--- 粉絲數與帳號連結登入後才顯示、完整報價公開：20261204000100_gate_followers.sql。id 前綴 …0000000e4xxx，handle gatetest_*。
+-- 粉絲數與帳號連結登入後才顯示（完整報價後來改成登入後才顯示，見 39）：20261204000100_gate_followers.sql。id 前綴 …0000000e4xxx，handle gatetest_*。
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(22);
@@ -50,8 +50,8 @@ select throws_ok($$select follower_count from public.creator_profiles limit 1$$,
 select throws_ok($$select link_url from public.creator_portfolio_items limit 1$$, '42501', null, '訪客：直接讀作品連結被拒');
 select is((select count(*)::int from public.creator_portfolio_items where creator_id = '00000000-0000-0000-0000-0000000e4011'), 1, '訪客：仍然讀得到作品');
 select results_eq(
-  $$select collab_type, price_twd from public.list_creator_rates('00000000-0000-0000-0000-0000000e4011') order by price_twd$$,
-  $$values ('限時動態', 3000), ('IG 貼文', 8000)$$, '訪客：看得到已審核創作者的完整報價');
+  $$select count(*)::int from public.list_creator_rates('00000000-0000-0000-0000-0000000e4011')$$,
+  $$values (0)$$, '訪客：看不到報價（20261211000100 改成登入後才顯示）');
 select is((select count(*)::int from public.list_creator_rates('00000000-0000-0000-0000-0000000e4013')), 0, '訪客：看不到未審核創作者的報價');
 
 -- ── 登入（另一位創作者）──

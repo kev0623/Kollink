@@ -10,6 +10,7 @@ import { platformDef } from "@/lib/platforms";
 import { PlatformIcon } from "@/components/ui/PlatformIcon";
 import { DIRECTORY_PATH, type DirectoryCreator } from "@/lib/creators/directory";
 import { loadFeatured } from "@/lib/creators/directory-load";
+import { getCurrentUser } from "@/lib/auth/current-user";
 
 const COUNT = 4;
 const GRID = "mx-auto mt-6 grid max-w-[1040px] grid-cols-2 gap-3 md:mt-8 md:gap-4 lg:grid-cols-4";
@@ -50,13 +51,13 @@ async function Count() {
 }
 
 async function Loaded() {
-  const { items } = await loadFeatured(COUNT);
+  const [{ items }, me] = await Promise.all([loadFeatured(COUNT), getCurrentUser()]);
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="featured-title">
       <h2 id="featured-title" className="sr-only"><T zh="剛加入的創作者" en="Recently joined creators" /></h2>
       <ul className={GRID}>
-        {items.map((c) => <li key={c.handle} className="min-w-0"><HeroCard c={c} /></li>)}
+        {items.map((c) => <li key={c.handle} className="min-w-0"><HeroCard c={c} signedIn={me !== null} /></li>)}
       </ul>
       <p className="mt-4 text-center">
         <Link href={DIRECTORY_PATH} className="inline-flex min-h-11 items-center text-sm font-bold text-ink underline underline-offset-4 hover:text-accent"><T zh="看全部創作者" en="See all creators" /></Link>
@@ -66,7 +67,7 @@ async function Loaded() {
 }
 
 /** 整張都是圖的卡片：左上角粉絲數、右上角經營的平台，名字與類別疊在下方的漸層上，右下角是起價（沒有報價顯示「待議」）（漸層與文字都用底色／文字色 token，深淺色都讀得到）。 */
-function HeroCard({ c }: { c: DirectoryCreator }) {
+function HeroCard({ c, signedIn }: { c: DirectoryCreator; signedIn: boolean }) {
   const image = creatorMediaUrl(c.coverPath) ?? creatorMediaUrl(c.avatarPath);
   return (
     <Link
@@ -104,7 +105,10 @@ function HeroCard({ c }: { c: DirectoryCreator }) {
         </p>
         <p className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted">
           <span className="min-w-0 truncate">{c.categories.length > 0 ? <TList items={c.categories.map(optionLabel)} /> : c.region ? <T {...optionLabel(c.region)} /> : null}</span>
-          {c.minPrice !== null ? (
+          {!signedIn ? (
+            // 報價登入後才看得到（資料庫對訪客回傳 null）
+            <span className="shrink-0 text-xs font-bold text-ink"><T zh="登入看報價" en="Sign in for rates" /></span>
+          ) : c.minPrice !== null ? (
             <span className="shrink-0 text-sm font-bold tabular-nums text-ink">{formatTwd(c.minPrice)}<span className="ml-0.5 text-xs font-normal text-muted"><T zh="起" en="+" /></span></span>
           ) : (
             // 沒有報價＝創作者選了報價待議

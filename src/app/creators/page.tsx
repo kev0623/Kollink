@@ -91,7 +91,7 @@ async function Results({ searchParams }: Props) {
             : <EmptyState text={<T zh="目前還沒有公開的創作者。你是創作者嗎？現在加入，通過審核後就會出現在這裡。" en="No creators are listed yet. Are you one? Join now and you will appear here once approved." />} action={{ href: "/signup?role=creator", label: <T zh="成為創作者" en="Join as a creator" /> }} />
         ) : (
           <ul className={CREATOR_GRID}>
-            {items.map((c, i) => <li key={c.handle} className="min-w-0"><CreatorCard c={c} priority={i < 4} /></li>)}
+            {items.map((c, i) => <li key={c.handle} className="min-w-0"><CreatorCard c={c} priority={i < 4} signedIn={me !== null} /></li>)}
           </ul>
         )}
       </div>

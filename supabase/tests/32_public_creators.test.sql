@@ -89,7 +89,7 @@ select is((select count(*)::int from public.list_public_creators(repeat('x', 300
 
 select results_eq(
   $$select handle, min_price from public.list_public_creators('pubtest', null, null, 'price')$$,
-  $$values ('pubtest_b', 1500), ('pubtest_a', 3000), ('pubtest_c', null::integer)$$, '依起價排序：低的在前，沒有報價的排最後；起價是最低的那一筆');
+  $$select handle, null::integer from public.list_public_creators('pubtest', null, null, 'newest')$$, '訪客不能依起價排序（改用最新），也看不到起價（20261211000100）');
 select throws_ok($$select count(*) from public.creator_rates$$, '42501', null, '訪客仍然不能直接讀完整報價');
 reset role;
 select ok(not has_table_privilege('anon', 'public.creator_rates', 'SELECT'), 'anon 對 creator_rates 沒有讀取權限');

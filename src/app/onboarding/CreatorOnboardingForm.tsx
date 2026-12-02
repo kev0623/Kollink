@@ -214,7 +214,7 @@ export function CreatorOnboardingForm({ next, siteHost = "" }: { next: string | 
 
         {step === "rates" && (
           <fieldset className="space-y-5">
-            <legend className="text-sm text-muted">勾選你願意接的合作形式並填價格，至少一種。報價會公開顯示在你的頁面，之後隨時可以改。</legend>
+            <legend className="text-sm text-muted">勾選你願意接的合作形式並填價格，至少一種。報價會顯示在你的頁面（登入的人才看得到），之後隨時可以改。</legend>
             <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-input border border-line-strong p-3 text-ink">
               <input type="checkbox" checked={negotiable} onChange={(e) => { setNegotiable(e.target.checked); setLocal({}); }} className="h-5 w-5 shrink-0 accent-primary" />
               <span><span className="font-bold">報價待議</span><span className="block text-xs text-muted">先不公開價格，跟品牌個別談。一樣要勾選想接的合作形式。</span></span>

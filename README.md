@@ -456,7 +456,7 @@ commit;
 
 ## 公開的創作者列表與首頁
 
-`/creators` 不用登入就能瀏覽與搜尋通過審核的創作者（類別、關鍵字、排序、分頁，每頁 12 位）。資料來自 `list_public_creators`（`20261203000100_public_creators.sql`，訪客可呼叫），回傳公開頁看得到的欄位加上評分與起價（所有報價的最低價）。品牌登入後的創作者廣場（`search_creators`，有報價與收藏）不變。
+`/creators` 不用登入就能瀏覽與搜尋通過審核的創作者（類別、關鍵字、排序、分頁，每頁 12 位）。資料來自 `list_public_creators`（`20261203000100_public_creators.sql`，訪客可呼叫），回傳公開頁看得到的欄位加上評分與起價（所有報價的最低價；只有登入的人拿得到，見下方）。品牌登入後的創作者廣場（`search_creators`，有報價與收藏）不變。
 
 首頁的區塊順序：主視覺＋搜尋列 → 剛加入的創作者（沒有公開的創作者時不顯示）→ 流程分頁（五步，示意畫面是程式畫的、內容虛構）→ 保障 → 給品牌／給創作者 → 常見問題 → 結尾。首頁沒有放平台數字與使用者見證：等有真實資料再加，不寫假的。
 
@@ -487,7 +487,7 @@ commit;
 | 粉絲數 | 看不到（顯示「登入後顯示」） | 看得到 |
 | 作品的 IG 貼文連結、各平台帳號與粉絲數 | 看不到（只看得到經營哪些平台） | 看得到 |
 
-規則在資料庫執行（`20261204000100_gate_followers.sql`）：訪客對 `creator_profiles.follower_count`、`ig_username` 與 `creator_portfolio_items.link_url` 沒有讀取權限；`get_public_creator`、`list_public_creators` 對訪客回傳的粉絲數是 null，訪客也不能依粉絲數排序或用 IG 帳號搜尋。多平台（`20261206000100_creator_platforms.sql`）：平台資料在 `creator_platforms`，只能經由函式讀；`list_creator_platforms` 對訪客只回傳平台名稱，帳號與粉絲數是 null。報價經由 `list_creator_rates`（訪客可呼叫）讀取，`creator_rates` 資料表本身的授權不變。目的是讓公開頁能被搜尋引擎收錄，同時把粉絲數與帳號連結留給註冊的人。
+規則在資料庫執行（`20261204000100_gate_followers.sql`）：訪客對 `creator_profiles.follower_count`、`ig_username` 與 `creator_portfolio_items.link_url` 沒有讀取權限；`get_public_creator`、`list_public_creators` 對訪客回傳的粉絲數是 null，訪客也不能依粉絲數排序或用 IG 帳號搜尋。多平台（`20261206000100_creator_platforms.sql`）：平台資料在 `creator_platforms`，只能經由函式讀；`list_creator_platforms` 對訪客只回傳平台名稱，帳號與粉絲數是 null。報價也是登入後才看得到（`20261211000100_gate_prices.sql`）：`list_creator_rates` 對訪客回傳空的，`list_public_creators` 對訪客的起價是 null、也不能依價格排序；`creator_rates` 資料表本身的授權不變。沒有報價的創作者（報價待議）畫面顯示「待議」。目的是讓公開頁能被搜尋引擎收錄，同時把粉絲數與帳號連結留給註冊的人。
 
 ## 評價
 

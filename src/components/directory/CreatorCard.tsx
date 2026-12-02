@@ -13,9 +13,9 @@ import { VerifiedBadge } from "@/components/ui/VerifiedBadge";
 /**
  * 公開列表的創作者卡片：整張卡是一個連結，沒有外框、底色和陰影，滑過只有照片放大。
  * 上方是 4:5 的圓角作品（沒有作品用頭像，都沒有用名字第一個字），
- * 左上角是粉絲數（登入後才有，各平台加總），右上角是經營的平台；下方是名字、類別、地區、評分與起價（沒有報價顯示「待議」）。
+ * 左上角是粉絲數（登入後才有，各平台加總），右上角是經營的平台；下方是名字、類別、地區、評分與起價（沒有報價顯示「待議」；訪客看不到報價，顯示「登入看報價」）。
  */
-export function CreatorCard({ c, priority }: { c: DirectoryCreator; priority?: boolean }) {
+export function CreatorCard({ c, priority, signedIn }: { c: DirectoryCreator; priority?: boolean; signedIn: boolean }) {
   const image = creatorMediaUrl(c.coverPath) ?? creatorMediaUrl(c.avatarPath);
   return (
     <Link
@@ -62,7 +62,10 @@ export function CreatorCard({ c, priority }: { c: DirectoryCreator; priority?: b
           <span className="inline-flex min-w-0 items-center gap-0.5 truncate">
             {c.region && <><MapPin size={12} strokeWidth={1.5} aria-hidden="true" /><T {...optionLabel(c.region)} /></>}
           </span>
-          {c.minPrice !== null ? (
+          {!signedIn ? (
+            // 報價登入後才看得到（資料庫對訪客回傳 null）
+            <span className="shrink-0 text-xs font-bold text-ink"><T zh="登入看報價" en="Sign in for rates" /></span>
+          ) : c.minPrice !== null ? (
             <span className="shrink-0 text-sm font-bold tabular-nums text-ink">{formatTwd(c.minPrice)}<span className="ml-0.5 text-xs font-normal text-muted"><T zh="起" en="+" /></span></span>
           ) : (
             // 沒有報價＝創作者選了報價待議

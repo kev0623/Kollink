@@ -50,7 +50,7 @@ export async function loadPortfolio(creatorId: string, withLinks: boolean): Prom
   return (data ?? []).map((r) => ({ imagePath: r.image_path, linkUrl: r.link_url }));
 }
 
-/** 報價是公開的（已審核的創作者給所有人，未審核的只有本人）：經由 list_creator_rates，訪客也讀得到。 */
+/** 報價登入後才看得到（已審核的創作者給所有登入的人，未審核的只有本人）：經由 list_creator_rates，訪客拿到空的。 */
 export async function loadRates(creatorId: string, collabTypes: string[]): Promise<Rate[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_creator_rates", { p_creator_id: creatorId });
